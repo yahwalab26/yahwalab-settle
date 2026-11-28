@@ -26,6 +26,7 @@ function detect(rows){for(let i=0;i<Math.min(rows.length,10);i++){const h=rows[i
   if(h.includes('기준일')&&h.includes('도서 ID')&&h.includes('판매액')&&h.includes('정산액'))return['ridi',i];     // 리디북스 판매내역조회(일·도서별 집계)
   if(h.includes('판매/취소일시')&&h.includes('ItemId'))return['aladin',i];
   if(h.includes('출판사정산액')&&h.includes('판매서점'))return['yes24',i];
+  if(h.includes('작품코드')&&h.includes('권차')&&h.includes('구매/환불')&&h.includes('정산금액(원)'))return['joara',i];     // 조아라 정산 상세리스트(건별 구매·환불, 일 단위)
   if(h.includes('정산대상금액')&&h.includes('판매유형')&&h.includes('판매처'))return['bookcube',i];
   if(h.includes('판매기간')&&h.includes('판매금액'))return['kyobo',i]}return[null,0]}
 
@@ -39,6 +40,14 @@ function parse(rows,p,hi){
         const q=num(g(r,'부수')),gr=num(g(r,'판매액')),nt=num(g(r,'정산액'));if(q==null||gr==null||nt==null)throw '부수 · 판매액 · 정산액 중 빈 값이 있습니다';const rf=q<0||gr<0||nt<0;
         L.push({isbn:'t:'+t,title:t,author:c(g(r,'저자')),granularity:'transaction',line_type:rf?'refund':'sale',agg:true,channel:c(g(r,'판매처')),sale_method:c(g(r,'판매유형')),
           quantity:q,list_price:num(g(r,'정가')),sale_price:q?Math.round(Math.abs(gr)/Math.abs(q)):null,gross_amount:gr,net_amount:nt,raw});return}
+      if(p==='joara'){if(['합계','총계','계'].includes(c(r[0])))return;const t=c(g(r,'작품명')).replace(/\s+/g,' ');if(['합계','총계','계'].includes(t))return;if(!t)throw '작품명 없음';
+        const f=c(g(r,'구매/환불'));if(f!=='구매'&&!/환불|취소/.test(f))throw `알 수 없는 구매/환불: ${f}`;
+        const rf=f!=='구매',gr=num(g(r,'판매금액(원)')),nt=num(g(r,'정산금액(원)'));if(gr==null||nt==null)throw '판매금액 · 정산금액 중 빈 값이 있습니다';
+        if(!gr&&!nt)return;                                                                   // 0원(무료·이벤트) 행은 건너뜀
+        if(Math.abs(nt)>Math.abs(gr)*1.01)throw `정산금액(${nt})이 판매금액(${gr})보다 큽니다 — 파일 양식을 확인하세요`;
+        const day=dt(g(r,'판매일')),q=rf?-1:1,sp=Math.abs(gr);
+        L.push({isbn:'t:'+t,title:t,author:c(g(r,'작가명')),granularity:'transaction',agg:true,line_type:rf?'refund':'sale',sold_at:day.ts,sale_date:day.date,sale_month:day.month,
+          channel:'',sale_method:'',quantity:q,list_price:null,sale_price:sp,gross_amount:q*sp,net_amount:q*Math.abs(nt),raw});return}
       if(p==='ridi'){Object.keys(raw).forEach(k=>raw[k]=tt(raw[k]));const t=tt(g(r,'제목')).replace(/\s+/g,' ');
         if(!t){if(c(g(r,'도서 ID'))===''&&c(g(r,'판매액'))==='')return;throw '제목 없음'}
         const day=dt(g(r,'기준일')),sq=num(g(r,'판매권')),cq=num(g(r,'취소권')),sg=num(g(r,'판매액')),cg=num(g(r,'취소액')),nt=num(g(r,'정산액'));

@@ -10,7 +10,7 @@ async function loadToday(){const el=$('#tdb'),my=++TDT,t=kst(),today=iso(t),W='�
   el.innerHTML='<p class="k">불러오는 중…</p>';
   const[f,a]=await Promise.all([getFresh(),SB.from('app_settings').select('value').eq('key','auto_mail_enabled').maybeSingle()]);
   if(my!==TDT)return;
-  const o=['ridi','kyobo','aladin','yes24','bookcube'],k=c=>{const i=o.indexOf(c);return i<0?99:i},
+  const o=['ridi','kyobo','aladin','yes24','bookcube','joara'],k=c=>{const i=o.indexOf(c);return i<0?99:i},
     rows=(f.data||[]).slice().sort((x,y)=>k(x.platform_code)-k(y.platform_code)).map(r=>{const d=r.last_sale_date?String(r.last_sale_date).slice(0,10):'',n=d?tdDays(d,today):null,
       tag=n==null?['확인 필요','warn','판매일 없음']:n<=3?['최신','ok',n<=1?'어제까지':n+'일 전까지']:['지연','warn',n+'일 전까지'];
       return `<li class="${tag[1]}"><span class="fic" aria-hidden="true">${tag[1]==='ok'?'✓':'!'}</span><div class="fbd"><div class="ft"><b>${esc(pnm(r.platform_name))}</b><span class="ftag ${tag[1]}">${tag[0]}</span></div><p class="fd">${d?d.slice(5).replace('-','/')+' 판매분까지 ('+tag[2]+')':'마지막 판매일 정보가 없습니다.'}${r.last_uploaded_at?' · 마지막 업로드 '+new Date(r.last_uploaded_at).toLocaleDateString('ko-KR'):''}</p></div></li>`}).join(''),

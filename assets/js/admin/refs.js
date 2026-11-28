@@ -10,6 +10,6 @@ async function loadRefs(){const[w,i,a,l]=await Promise.all([SB.from('works').sel
 let RFP=null;const ensureRefs=()=>WORKS.length?Promise.resolve():(RFP??=loadRefs().finally(()=>{RFP=null}));
 let FRP=null,FRT=0;const getFresh=()=>(FRP&&Date.now()-FRT<3000)?FRP:(FRT=Date.now(),FRP=Promise.resolve(SB.from('v_data_freshness').select('*').order('platform_code')));   /* 홈의 오늘 카드·월 마감 체크리스트가 같은 뷰를 3초 안에 같이 씀 */
 async function loadFresh(){const{data}=await SB.from('v_data_freshness').select('*').order('platform_code');
-  $('#fresh').innerHTML=(data||[]).slice().sort((a,b)=>{const o=['ridi','kyobo','aladin','yes24','bookcube'],k=c=>{const i=o.indexOf(c);return i<0?99:i};return k(a.platform_code)-k(b.platform_code)}).map(r=>`<tr><td>${esc(pnm(r.platform_name))}</td>
+  $('#fresh').innerHTML=(data||[]).slice().sort((a,b)=>{const o=['ridi','kyobo','aladin','yes24','bookcube','joara'],k=c=>{const i=o.indexOf(c);return i<0?99:i};return k(a.platform_code)-k(b.platform_code)}).map(r=>`<tr><td>${esc(pnm(r.platform_name))}</td>
   <td>${r.last_sale_date||(r.last_sale_month?r.last_sale_month.slice(0,7):'-')}</td>
   <td>${r.last_uploaded_at?new Date(r.last_uploaded_at).toLocaleString('ko-KR'):'-'}</td></tr>`).join('')}

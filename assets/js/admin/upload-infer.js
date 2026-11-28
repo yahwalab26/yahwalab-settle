@@ -25,7 +25,7 @@ function inferParse(rows,hi,m,p){const h=rows[hi],L=[],E=[],g=(r,k)=>m[k]===unde
 async function startInfer(rows,name,sha){let hi=-1,best=0,map={};
   rows.slice(0,15).forEach((r,i)=>{const m=guessMap(r),sc=Object.keys(m).length;if(m.title!==undefined&&(m.gross!==undefined||m.price!==undefined||m.net!==undefined)&&sc>best){best=sc;hi=i;map=m}});
   if(hi<0){QRES.push(`${name}: 알려진 양식이 아니며 열 이름에서 제목과 금액 열을 찾지 못했습니다. 첫 줄(제목 행)을 확인해 주세요.`);return nextFile()}
-  const low=name.toLowerCase(),G={'알라딘':'aladin',aladin:'aladin','예스24':'yes24',yes24:'yes24','교보':'kyobo',kyobo:'kyobo','북큐브':'bookcube',bookcube:'bookcube','리디':'ridi',ridi:'ridi'},k=Object.keys(G).find(x=>low.includes(x));
+  const low=name.toLowerCase(),G={'알라딘':'aladin',aladin:'aladin','예스24':'yes24',yes24:'yes24','교보':'kyobo',kyobo:'kyobo','북큐브':'bookcube',bookcube:'bookcube','조아라':'joara',joara:'joara','리디':'ridi',ridi:'ridi'},k=Object.keys(G).find(x=>low.includes(x));
   S={p:k?G[k]:'',name,sha,rows,hi,map,inf:true,errs:[],lines:[],ps:'',pe:'',dup:0};await applyInfer()}
 async function applyInfer(){const s=S;if(!s.p){s.errs=['먼저 플랫폼을 선택하세요.'];s.lines=[];s.needDate=false;return render()}
   const{L,E}=inferParse(s.rows,s.hi,s.map,s.p);s.errs=E;s.needDate=L.some(l=>l.undated);
@@ -33,7 +33,7 @@ async function applyInfer(){const s=S;if(!s.p){s.errs=['먼저 플랫폼을 선�
   s.lines=E.length?[]:await withKeys(L,s.p);const D=s.lines.map(l=>l.sale_date||l.sale_month).sort();s.ps=D[0]||'';s.pe=D[D.length-1]||'';s.dup=0;if(!E.length&&s.lines.length)await markDup();render()}
 function infCard(){if(!S.inf)return '';const h=S.rows[S.hi],F={title:'제목',author:'저자',isbn:'ISBN',date:'일자',qty:'수량',gross:'판매금액',net:'정산액',list:'정가',price:'판매가',channel:'판매처',method:'판매유형',type:'취소·구분',refund:'환불일'};
   return `<div class="card" style="text-align:left"><b>양식 자동 인식</b><p class="k" style="margin:4px 0 12px">알려진 양식이 아니어서 열 이름을 보고 추정했습니다. 잘못 연결된 항목은 바꿔 주세요.</p>
-  <div class="row" style="justify-content:flex-start;gap:8px 18px"><label class="k" style="display:flex;gap:8px;align-items:center">플랫폼<select id="ip" style="width:auto"><option value="">선택…</option>${['ridi','kyobo','aladin','yes24','bookcube'].map(c=>`<option value="${c}" ${S.p===c?'selected':''}>${PN[c]}</option>`).join('')}</select></label>
+  <div class="row" style="justify-content:flex-start;gap:8px 18px"><label class="k" style="display:flex;gap:8px;align-items:center">플랫폼<select id="ip" style="width:auto"><option value="">선택…</option>${['ridi','kyobo','aladin','yes24','bookcube','joara'].map(c=>`<option value="${c}" ${S.p===c?'selected':''}>${PN[c]}</option>`).join('')}</select></label>
   ${Object.entries(F).map(([f,t])=>`<label class="k" style="display:flex;gap:8px;align-items:center">${t}<select data-f="${f}" style="width:auto;max-width:150px"><option value="">(없음)</option>${h.map((x,i)=>`<option value="${i}" ${S.map[f]===i?'selected':''}>${esc(c(x)||'열'+(i+1))}</option>`).join('')}</select></label>`).join('')}</div>
   <p class="k" style="font-size:12px;margin:10px 0 0">정산액 열이 없으면 플랫폼 정산율로 계산합니다. 일자 열이 없으면 아래에서 적용 일자를 지정합니다.</p></div>`}
 async function applyBc(){const b=S.bc,v=b.val;

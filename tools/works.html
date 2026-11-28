@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MtM8x7vTtT7n/h148959MYhFDN+oARjKQlcR6sGK7HU='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https://wddixxdrndgvjgicwunu.supabase.co; connect-src 'self' https://wddixxdrndgvjgicwunu.supabase.co wss://wddixxdrndgvjgicwunu.supabase.co; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2EynRBSAZMl6WrHO76DCaLNCfAYJ0aIb0JPCgT7AseQ='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https://wddixxdrndgvjgicwunu.supabase.co; connect-src 'self' https://wddixxdrndgvjgicwunu.supabase.co wss://wddixxdrndgvjgicwunu.supabase.co; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -74,7 +74,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0=n=>Math.round(Number(n)||0).toLocaleString('ko-KR');
 /*PURE-START*/
-const PN={ridi:'리디북스',kyobo:'교보문고',aladin:'알라딘',yes24:'예스24',bookcube:'북큐브'},ORDER=['ridi','kyobo','aladin','yes24','bookcube'],GENRES=['BL','로판','현로'];
+const PN={ridi:'리디북스',kyobo:'교보문고',aladin:'알라딘',yes24:'예스24',bookcube:'북큐브',joara:'조아라'},ORDER=['ridi','kyobo','aladin','yes24','bookcube','joara'],GENRES=['BL','로판','현로'];
 /* 기간 선택값: 'all' | 'YYYY' | 'YYYY-MM' → 해당 월 목록 */
 const pickMonths=(all,per)=>per==='all'?all:all.filter(m=>m.startsWith(per));
 /* admin_work_stats 행(작품×플랫폼×월)을 작품별로 합산. 순 판매 = 판매 − 환불. 정가는 판매 파일에서 읽은 list_price:

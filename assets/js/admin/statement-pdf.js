@@ -5,7 +5,7 @@ async function mailPdf(pid,m,S){const pdf=await makePdf(S);return call({action:'
 function mailSt(pid){const p=buildSt().find(x=>x.id===pid),x=SS[pid],m=monVal('#sm')+'-01';if(!p||!x||x.status==='draft')return alert('확정된 정산서만 메일을 보낼 수 있습니다.');
   if(Number(x.author_total)!==p.A||Number(x.payable_amount)!==p.pay)return alert('확정 후 금액이 변경되었습니다. 먼저 재확정한 뒤 메일을 발송해 주세요.');
   const sent=x.status==='sent';
-  confirmLay({title:sent?'정산 메일 재발송':'정산 메일 발송',danger:false,body:`<p style="margin:0"><b>${esc([...p.pens].join(', '))}</b> 작가님께 ${m.slice(0,7)} 정산서 확정 안내 메일을 ${sent?'다시 ':''}발송합니다.<br>정산서 PDF를 첨부해 발송합니다(PDF에는 정산 금액이 포함됩니다).${sent?`<br><span class="bad">${(x.sent_at||'').slice(0,10)}에 이미 발송했습니다.</span>`:''}</p>`,ok:sent?'재발송':'발송',onOk:async()=>{
+  confirmLay({title:sent?'정산 메일 재발송':'정산 메일 발송',danger:false,body:`<p style="margin:0"><b>${esc([...p.pens].join(' · '))}</b> 작가님께 ${m.slice(0,7)} 정산서 확정 안내 메일을 ${sent?'다시 ':''}발송합니다.<br>정산서 PDF를 첨부해 발송합니다(PDF에는 정산 금액이 포함됩니다).${sent?`<br><span class="bad">${(x.sent_at||'').slice(0,10)}에 이미 발송했습니다.</span>`:''}</p>`,ok:sent?'재발송':'발송',onOk:async()=>{
     openLay('<p class="k">정산서 PDF 생성·메일 발송 중…</p>');let r;try{const{data:sn,error:se}=await SB.from('settlements').select('snapshot').eq('id',x.id).single();if(se||!sn?.snapshot)throw '확정된 정산서를 불러오지 못했습니다.';r=await mailPdf(pid,m,sn.snapshot)}catch(e){closeLay();return alert(String(e.message||e))}
     closeLay();if(r.error)return alert(r.error);alert(`${r.data.to} 로 발송했습니다.`);loadSettle()}})}
 function confirmSt(ids){const L=buildSt().filter(p=>ids.includes(p.id)),m=monVal('#sm')+'-01',bad=L.filter(p=>p.nr),neg=L.filter(p=>p.A<0);
@@ -25,7 +25,7 @@ const mkSnap=p=>({month:monVal('#sm'),tax_rate:Number($('#sx').value||0),tax_rul
 function openStatement(pid){const p=buildSt().find(x=>x.id===pid);if(!p)return;const S=mkSnap(p),[Y,M]=S.month.split('-'),T=S.totals;
   openLay(stHtml(S)+(p.nr?`<p class="bad" style="font-size:13px">계약 비율이 설정되지 않은 판매 ${p.nr}건은 작가 정산액이 0원으로 계산되었습니다. 작품 상세에서 계약 비율을 입력하세요.</p>`:'')+`<div class="row noprint" style="justify-content:flex-end;margin-top:14px"><button class="ghost" id="sxl">엑셀로 저장</button><button class="ghost" id="spr">인쇄 / PDF</button></div>`);
   $('#spr').onclick=()=>printSt(S);
-  needXLSX().catch(()=>{});$('#sxl').onclick=async()=>{const a=[[`${Y}년 ${+M}월 정산서`],['작가명',S.pens.join(', ')],['판매보고 기준',S.month+'-01 ~ '+S.month+'-'+String(new Date(Date.UTC(+Y,+M,0)).getUTCDate()).padStart(2,'0')],['총 정산액',T.net],['출판사 공제액',T.ded],['작가 정산액',T.A],['원천징수율',S.tax_rate/100],['원천징수액',T.tax],['실 지급액',T.pay],[],['작품별 정산'],['번호','작품명','판매금액','총 정산액','작가 비율','공제 비율','작가 정산액','출판사 공제액'],
+  needXLSX().catch(()=>{});$('#sxl').onclick=async()=>{const a=[[`${Y}년 ${+M}월 정산서`],['작가명',S.pens.join(' · ')],['판매보고 기준',S.month+'-01 ~ '+S.month+'-'+String(new Date(Date.UTC(+Y,+M,0)).getUTCDate()).padStart(2,'0')],['총 정산액',T.net],['출판사 공제액',T.ded],['작가 정산액',T.A],['원천징수율',S.tax_rate/100],['원천징수액',T.tax],['실 지급액',T.pay],[],['작품별 정산'],['번호','작품명','판매금액','총 정산액','작가 비율','공제 비율','작가 정산액','출판사 공제액'],
     ...S.works.map((w,i)=>[i+1,w.t,w.gross,w.net,w.rate,1-w.rate,w.a,w.ded]),['','합계',T.gross,T.net,'','',T.A,T.ded],[],['판매 상세'],['번호','제목','1차 출간일','판매처','판매수량','정가','판매금액','정산액'],...ordDet(S.detail),[],['상세 합계','','','','','',T.gross,T.net]];
     try{await needXLSX()}catch(e){alert(e.message);return}
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'정산서');XLSX.writeFile(wb,fname(S)+'.xlsx')}}

@@ -25,13 +25,16 @@ async function loadSettle(){const m=$('#sm');monVal('#sm');loadAuto();loadTaxRat
   const[a,b]=await Promise.all([SB.rpc('admin_statement',{p_month:m.value+'-01'}),SB.from('settlements').select('id,person_id,status,author_total,payable_amount,confirmed_at,sent_at').eq('period_month',m.value+'-01'),ensurePeople().catch(e=>dbg('작가 실명 불러오기',e))]);
   if(a.error){reportErr('정산서 조회',a.error.message);return $('#sl').innerHTML=`<tr><td colspan="7" class="bad em">${esc(a.error.message)}</td></tr>`}
   ST=a.data||[];SS={};(b.data||[]).forEach(x=>SS[x.person_id]=x);if(!PLOADED)await loadPeople();drawSettle()}
-function buildSt(){const P={},seen={};
+/* (다) 사람 합계를 소수까지 정확히 더한 뒤 한 번만 절사(정산월 >= FLOOR_FROM). 작품 행은 소수부 큰 순 1원 보정으로 합을 맞춤. 기준 구현·시험: 스킬 scripts/settle_math.js floorSum */
+const FLOOR_FROM='2026-11';
+function floorSum(aus){const S=aus.map(x=>Math.round(Number(x)*1e6)),A=Math.floor(S.reduce((t,x)=>t+x,0)/1e6),R=S.map((s,i)=>({i,a:Math.floor(s/1e6),f:((s%1e6)+1e6)%1e6}));let d=A-R.reduce((t,r)=>t+r.a,0);R.slice().sort((x,y)=>y.f-x.f||y.i-x.i).forEach(r=>{if(d>0){R[r.i].a+=1;d--}});return{A,a:R.map(r=>r.a)}}
+function buildSt(){const P={},seen={},FL=(($('#sm')||{}).value||'')>=FLOOR_FROM;
   ST.forEach(r=>{const p=P[r.person_id]??={id:r.person_id,pens:new Set(),pz:new Set(),W:{}};const hs=Number(r.gross)||Number(r.net)||Number(r.quantity)||Number(r.author_amt);(hs?p.pens:p.pz).add(r.pen_name);
     const w=p.W[r.work_id]??={id:r.work_id,t:r.title,rd:r.release_date,pl:{},gross:0,net:0,au:0,nr:0,pn:new Set()};if(hs)w.pn.add(r.pen_name);w.au+=Number(r.author_amt);w.nr+=Number(r.no_rate);
     const k=r.person_id+r.work_id+r.platform_code;if(seen[k])return;seen[k]=1;       // 같은 사람의 필명 여러 개가 한 작품에 연결된 경우 판매는 한 번만 집계
     w.pl[r.platform_code]={q:Number(r.quantity),lp:Number(r.list_price||0),g:Number(r.gross),n:Number(r.net)};w.gross+=Number(r.gross);w.net+=Number(r.net)});
   const tr=Number($('#sx').value||0)/100;
-  return Object.values(P).map(p=>{if(!p.pens.size)p.pz.forEach(x=>p.pens.add(x));const W=Object.values(p.W).map(w=>{const a=Math.round(w.au);return{...w,a,ded:w.net-a,rate:w.net?a/w.net:0}});
+  return Object.values(P).map(p=>{if(!p.pens.size)p.pz.forEach(x=>p.pens.add(x));const W0=Object.values(p.W),fa=FL?floorSum(W0.map(w=>w.au)).a:null,W=W0.map((w,i)=>{const a=fa?fa[i]:Math.round(w.au);return{...w,a,ded:w.net-a,rate:w.net?a/w.net:0}});
     const net=sum(W,'net'),A=sum(W,'a'),tax=taxOf(A,Number($('#sx').value||0));return{...p,W,gross:sum(W,'gross'),net,A,ded:net-A,tax,pay:A-tax,nr:sum(W,'nr'),name:((DEC[p.id]||{}).legal_name)||((PEOPLE.find(x=>x.id===p.id)||{}).name_masked)||''}}).sort((a,b)=>[...a.pens][0].localeCompare([...b.pens][0],'ko'))}
 function drawSettle(){const L=buildSt();
   $('#sl').innerHTML=L.map(p=>{const x=SS[p.id],ok=x&&x.status!=='draft',chg=ok&&(Number(x.author_total)!==p.A||Number(x.payable_amount)!==p.pay);

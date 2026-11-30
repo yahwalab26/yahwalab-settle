@@ -128,3 +128,8 @@ table.rt.dly .u{display:none}
  .dsc #sf+span,.dsc #se{align-self:flex-end}
  .dsc #sdq.row{margin-top:10px}
 }
+
+/* 정산서 > 작품별 정산: 금액·머리글이 줄바꿈으로 깨지지 않게(작품명·필명만 줄바꿈 허용) */
+.wkt th.r,.wkt td.r{white-space:nowrap}
+.wkt td,.wkt th{vertical-align:top}
+.wkt th:first-child{white-space:nowrap}

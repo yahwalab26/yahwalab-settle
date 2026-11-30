@@ -6,10 +6,11 @@ function mailSt(pid){const p=buildSt().find(x=>x.id===pid),x=SS[pid],m=monVal('#
   if(Number(x.author_total)!==p.A||Number(x.payable_amount)!==p.pay)return alert('확정 후 금액이 변경되었습니다. 먼저 재확정한 뒤 메일을 발송해 주세요.');
   const sent=x.status==='sent';
   confirmLay({title:sent?'정산 메일 재발송':'정산 메일 발송',danger:false,body:`<p style="margin:0"><b>${esc([...p.pens].join(' · '))}</b> 작가님께 ${m.slice(0,7)} 정산서 확정 안내 메일을 ${sent?'다시 ':''}발송합니다.<br>정산서 PDF를 첨부해 발송합니다(PDF에는 정산 금액이 포함됩니다).${sent?`<br><span class="bad">${(x.sent_at||'').slice(0,10)}에 이미 발송했습니다.</span>`:''}</p>`,ok:sent?'재발송':'발송',onOk:async()=>{
-    openLay('<p class="k">정산서 PDF 생성·메일 발송 중…</p>');let r;try{const{data:sn,error:se}=await SB.from('settlements').select('snapshot').eq('id',x.id).single();if(se||!sn?.snapshot)throw '확정된 정산서를 불러오지 못했습니다.';r=await mailPdf(pid,m,sn.snapshot)}catch(e){closeLay();return alert(String(e.message||e))}
+    openLay('<p class="k">정산서 PDF 생성·메일 발송 중…</p>');let r;try{const{data:sn,error:se}=await SB.from('settlements').select('snapshot').eq('id',x.id).single();if(se||!sn?.snapshot)throw '확정된 정산서를 불러오지 못했습니다.';const sc=snapCheck(sn.snapshot);if(sc.length)throw '확정된 정산서의 금액 검증이 맞지 않아 발송을 중단했습니다.\n'+sc.slice(0,5).join('\n');r=await mailPdf(pid,m,sn.snapshot)}catch(e){closeLay();return alert(String(e.message||e))}
     closeLay();if(r.error)return alert(r.error);alert(`${r.data.to} 로 발송했습니다.`);loadSettle()}})}
 function confirmSt(ids){const L=buildSt().filter(p=>ids.includes(p.id)),m=monVal('#sm')+'-01',bad=L.filter(p=>p.nr),neg=L.filter(p=>p.A<0);
   if(!L.length)return alert('확정할 정산서가 없습니다.');
+  const ck=crossCheck(L,Number($('#sx').value||0));if(ck.length)return alert('금액 검증에서 서로 맞지 않는 값이 있어 확정할 수 없습니다. 아래 내용을 개발 담당에게 알려 주세요.\n'+ck.slice(0,8).join('\n'));
   if(bad.length)return alert(`계약 비율이 설정되지 않은 판매가 있어 확정할 수 없습니다.\\n${bad.map(p=>[...p.pens][0]+' ('+p.nr+'건)').join(', ')}\\n작품 상세에서 계약 비율을 먼저 입력하세요.`);
   if(neg.length)return alert('정산액이 마이너스인 작가가 있어 확정할 수 없습니다. 마이너스는 다음 달로 이월해 차감해야 하므로, 이월 공제 기능이 준비되기 전에는 이 작가를 확정하지 마세요. / '+neg.map(p=>[...p.pens][0]+' ('+won1(p.A)+')').join(', '));
   const over=L.some(p=>SS[p.id]&&SS[p.id].status!=='draft');

@@ -27,7 +27,7 @@ async function loadSettle(){const m=$('#sm');monVal('#sm');loadAuto();loadTaxRat
   ST=a.data||[];SS={};(b.data||[]).forEach(x=>SS[x.person_id]=x);if(!PLOADED)await loadPeople();drawSettle()}
 function buildSt(){const P={},seen={};
   ST.forEach(r=>{const p=P[r.person_id]??={id:r.person_id,pens:new Set(),W:{}};p.pens.add(r.pen_name);
-    const w=p.W[r.work_id]??={id:r.work_id,t:r.title,rd:r.release_date,pl:{},gross:0,net:0,au:0,nr:0};w.au+=Number(r.author_amt);w.nr+=Number(r.no_rate);
+    const w=p.W[r.work_id]??={id:r.work_id,t:r.title,rd:r.release_date,pl:{},gross:0,net:0,au:0,nr:0,pn:new Set()};w.pn.add(r.pen_name);w.au+=Number(r.author_amt);w.nr+=Number(r.no_rate);
     const k=r.person_id+r.work_id+r.platform_code;if(seen[k])return;seen[k]=1;       // 같은 사람의 필명 여러 개가 한 작품에 연결된 경우 판매는 한 번만 집계
     w.pl[r.platform_code]={q:Number(r.quantity),lp:Number(r.list_price||0),g:Number(r.gross),n:Number(r.net)};w.gross+=Number(r.gross);w.net+=Number(r.net)});
   const tr=Number($('#sx').value||0)/100;

@@ -34,7 +34,8 @@ function buildSt(){const P={},seen={},FL=(($('#sm')||{}).value||'')>=FLOOR_FROM;
     const k=r.person_id+r.work_id+r.platform_code;if(seen[k])return;seen[k]=1;       // 같은 사람의 필명 여러 개가 한 작품에 연결된 경우 판매는 한 번만 집계
     w.pl[r.platform_code]={q:Number(r.quantity),lp:Number(r.list_price||0),g:Number(r.gross),n:Number(r.net)};w.gross+=Number(r.gross);w.net+=Number(r.net)});
   const tr=Number($('#sx').value||0)/100;
-  return Object.values(P).map(p=>{if(!p.pens.size)p.pz.forEach(x=>p.pens.add(x));const W0=Object.values(p.W),fa=FL?floorSum(W0.map(w=>w.au)).a:null,W=W0.map((w,i)=>{const a=fa?fa[i]:Math.round(w.au);return{...w,a,ded:w.net-a,rate:w.net?a/w.net:0}});
+  return Object.values(P).map(p=>{if(!p.pens.size)p.pz.forEach(x=>p.pens.add(x));const W0=Object.values(p.W);W0.forEach(w=>{const k=Object.keys(w.pl),f=ORD.map(c=>w.pl[c]).concat(k.map(c=>w.pl[c])).find(x=>x&&x.lp>0);if(f)k.forEach(c=>{if(!(w.pl[c].lp>0))w.pl[c].lp=f.lp})});   /* 정가 칸이 없는 플랫폼 파일(조아라 등)은 같은 작품의 다른 플랫폼 정가로 표시 — 표시용, 금액 계산에 쓰지 않음 */
+  const fa=FL?floorSum(W0.map(w=>w.au)).a:null,W=W0.map((w,i)=>{const a=fa?fa[i]:Math.round(w.au);return{...w,a,ded:w.net-a,rate:w.net?a/w.net:0}});
     const net=sum(W,'net'),A=sum(W,'a'),tax=taxOf(A,Number($('#sx').value||0));return{...p,W,gross:sum(W,'gross'),net,A,ded:net-A,tax,pay:A-tax,nr:sum(W,'nr'),name:((DEC[p.id]||{}).legal_name)||((PEOPLE.find(x=>x.id===p.id)||{}).name_masked)||''}}).sort((a,b)=>[...a.pens][0].localeCompare([...b.pens][0],'ko'))}
 function drawSettle(){const L=buildSt();
   $('#sl').innerHTML=L.map(p=>{const x=SS[p.id],ok=x&&x.status!=='draft',chg=ok&&(Number(x.author_total)!==p.A||Number(x.payable_amount)!==p.pay);

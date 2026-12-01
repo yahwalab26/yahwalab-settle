@@ -102,6 +102,7 @@ table.rt.dly .u{display:none}
  table.rt.dly tfoot td.hd{display:none}
  table.rt.dly tfoot td[data-l]{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;text-align:right!important;font-size:14px}
  table.rt.dly tfoot td[data-l]::before{display:inline;margin:0;font-size:13px}
+ table.rt.dly tfoot td[data-l]{margin-top:0;font-size:14px;line-height:1.5} /* 합계 4줄 간격·글자 크기 통일(td.q/g/n 의 margin-top 6px, td.e 15px 가 합계 줄에 새던 것 차단) */
  /* 조회 폼 */
  .dsc #sf,.dsc #se{flex:1 1 0;width:auto!important;min-width:0}
  .dsc #sdq.row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}

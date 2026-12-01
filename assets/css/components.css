@@ -28,3 +28,16 @@ td button.ghost{padding:4px 10px;margin:2px 2px 2px 0}.lp h3{font-size:19px}.lp 
 .em{text-align:center!important;padding:30px 0!important}
 @media print{.lp .hm{display:table-cell!important}body>*:not(#lay){display:none!important}.lay{position:static;background:none;padding:0}.lp{max-height:none;overflow:visible;max-width:none;padding:0}.lx,.noprint{display:none!important}}
 header a{display:inline-block;line-height:0}
+
+/* 확인 창(confirmLay): 좁은 폭 · 흑백 표 · 같은 폭 두 버튼. 위험 동작만 빨간색 하나 */
+.lp.cf{max-width:420px;padding:34px 28px 24px}
+.lp.cf h3{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.4;margin:0 0 12px}
+.lp.cf .cfb{font-size:14.5px;line-height:1.75;color:#444}
+.cfs{margin:20px 0 0;padding:0;border-top:1px solid var(--ink)}
+.cfs>div{display:flex;gap:16px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.cfs dt{flex:0 0 72px;color:var(--mute);margin:0}.cfs dd{flex:1;min-width:0;margin:0;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.cfa{display:flex;gap:8px;margin-top:24px}
+.cfa button{flex:1;height:46px!important;border-radius:8px!important;font-weight:600}
+.cfa .ghost{border-color:var(--ink)!important;background:#fff;color:var(--ink)}
+.cfa button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:560px){.lp.cf{padding:30px 20px 20px}}

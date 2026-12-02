@@ -1,8 +1,8 @@
 /* admin/today.js — 홈(오늘): 지금 할 일(월 마감 체크리스트는 flow.js)·플랫폼별 최신 데이터·다음 자동 발송일. 읽기 전용 */
 let TDT=0;
 const tdDays=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
-function tdNextSend(today){ /* 매월 25일, 주말이면 직전 평일(공휴일은 반영하지 않음) */
-  const y=+today.slice(0,4),mo=+today.slice(5,7),pick=(yy,mm)=>{const d=new Date(Date.UTC(yy,mm-1,25));while([0,6].includes(d.getUTCDay()))d.setUTCDate(d.getUTCDate()-1);return iso(d)};
+function tdNextSend(today){ /* 매월 25일, 주말·공휴일이면 직전 영업일 — 서버(admin-author.ts bizDay)와 같은 규칙. HOL·biz 는 core/dates.js */
+  const y=+today.slice(0,4),mo=+today.slice(5,7),pick=(yy,mm)=>iso(biz(yy,mm-1,25));
   let s=pick(y,mo);if(s<today)s=mo===12?pick(y+1,1):pick(y,mo+1);return s}
 async function loadToday(){const el=$('#tdb'),my=++TDT,t=kst(),today=iso(t),W='일월화수목금토'[t.getUTCDay()];
   $('#tdd').textContent=`${t.getUTCMonth()+1}월 ${t.getUTCDate()}일 (${W})`;
@@ -20,7 +20,7 @@ async function loadToday(){const el=$('#tdb'),my=++TDT,t=kst(),today=iso(t),W='�
     <div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="ghost" data-tg="#/upload">데이터 입력하러 가기</button></div></div>
   <div class="card" style="text-align:left"><b>다음 정산서 자동 발송</b>
     <p style="margin:8px 0 0;font-size:20px;font-weight:700">${nx.slice(5,7)}/${nx.slice(8)} <span class="k" style="font-size:13px;font-weight:400">${dn===0?'오늘':dn+'일 후'}</span></p>
-    <p class="k" style="margin:4px 0 0;font-size:12.5px">자동 발송 <b>${a.error?'확인 실패':on?'켜짐':'꺼짐'}</b> · 매월 25일(주말이면 직전 평일, 공휴일은 반영되지 않았으니 월 정산서에서 확인) · 확정된 정산서 중 미발송 건만 발송됩니다.</p>
+    <p class="k" style="margin:4px 0 0;font-size:12.5px">자동 발송 <b>${a.error?'확인 실패':on?'켜짐':'꺼짐'}</b> · 매월 25일(주말·공휴일이면 직전 영업일) · 확정된 정산서 중 미발송 건만 발송됩니다.</p>
     <div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="ghost" data-tg="#/settle">월 정산서 열기</button></div></div>
   <div class="row" style="justify-content:flex-start;gap:8px;margin-top:4px"><button type="button" class="ghost" data-tg="#/overview">통계 요약</button><button type="button" class="ghost" data-tg="#/books">작품</button><button type="button" class="ghost" data-tg="#/authors">작가</button><button type="button" class="ghost" data-tg="#/mail">메일 작성</button></div>`}
 $('#pg-today').onclick=e=>{const b=e.target.closest('[data-tg]');if(b)location.hash=b.dataset.tg};

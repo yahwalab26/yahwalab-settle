@@ -2,7 +2,7 @@
    index.html 또는 core/loader.js의 순서대로 로드(앞 파일의 변수·함수를 뒤 파일이 전역으로 씀). 순서를 바꾸면 깨질 수 있음 */
 
 document.querySelectorAll('.logo').forEach(i=>i.onerror=()=>{i.outerHTML='<b class="wm">야화랩 YAHWA LAB</b>'});
-const VER='v2.33.0'; /* 새 기능=minor, 수정·문구=patch, 구조 개편=major */
+const VER='v2.33.1'; /* 새 기능=minor, 수정·문구=patch, 구조 개편=major */
 const SB=supabase.createClient('https://wddixxdrndgvjgicwunu.supabase.co','sb_publishable_fIrxIqOmX_-BFpSELdmvXQ_kkYSkaCx');
 const $=s=>document.querySelector(s),won=n=>n==null?'-':Number(n).toLocaleString('ko-KR')+'원';
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -31,3 +31,6 @@ let S=null,WORKS=[],ISBN={},AUTHORS=[],WA={};
   addEventListener('pageshow',e=>{if(e.persisted)check()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
   check()})();
+
+/* 시작 안내(#boot)의 "다시 시도" 링크: 매번 새 값(?r=)으로 열어 캐시된 옛 HTML을 우회(JS가 안 뜨면 index.html 의 고정 링크 ./?r=1 이 대신 동작) */
+(()=>{const a=$('#bootr');if(!a)return;try{const u=new URL(location.href);u.searchParams.set('r','b'+Date.now().toString(36));a.href=u.href}catch(e){dbg('다시 시도 링크',e)}})();

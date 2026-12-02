@@ -3,25 +3,27 @@
 /* ---------- 계약 정산 비율: 작품 목록 → 작품을 누르면 레이어로 기간·플랫폼별 비율 확인 ---------- */
 let RT={};
 const rateOn=(r,t)=>r.effective_from<=t&&(!r.effective_to||r.effective_to>=t);
-async function loadRates(){const el=$('#rtl');if(!el)return;
+async function loadRates0(){const el=$('#rtl');if(!el)return;
   const{data,error}=await SB.rpc('author_contract_rates');
-  if(error){el.innerHTML='<p class="bad" style="text-align:center">계약 비율을 불러오지 못했습니다.</p>';return}
+  if(error){el.innerHTML='<p class="bad" style="text-align:center">'+failHtml('rtl','계약 비율을 불러오지 못했습니다.')+'</p>';return}
   const R=data||[];if(!R.length){el.innerHTML='<p class="k" style="text-align:center">등록된 계약 비율이 없습니다. 궁금한 점은 운영자에게 문의해 주세요.</p>';return}
   const t=iso(kst());RT={};R.forEach(r=>{const k=r.work_id+'|'+r.author_id;(RT[k]=RT[k]||[]).push(r)});
   el.innerHTML=`<p class="k" style="text-align:center;margin:0 0 8px;font-size:12px">작품을 누르면 기간·플랫폼별 비율을 확인할 수 있습니다.</p><div class="tw"><table class="vm rtb"><caption class="sr-only">계약 작품별 현재 작가 비율</caption><thead><tr><th>작품</th><th class="r">현재 작가 비율</th></tr></thead><tbody>${Object.entries(RT).map(([k,L])=>{const on=L.filter(r=>rateOn(r,t)),b=on.find(r=>r.kind==='base'&&!r.platform_code)||on[0],x=on.some(r=>r.kind==='special');
     return `<tr><td><button class="lnk" data-rk="${esc(k)}">${esc(L[0].title)}</button></td><td class="r">${b?`<b>${pct(b.author_rate)}</b>${x?'<div class="k" style="font-size:11.5px">특약</div>':''}`:'<span class="k">-</span>'}</td></tr>`}).join('')}</tbody></table></div>`}
+const loadRates=guard('rtl','#rtl','<p class="k" style="text-align:center">불러오는 중…</p>',h=>'<p class="bad" style="text-align:center">'+h+'</p>','계약 비율을 불러오지 못했습니다.',loadRates0);
 $('#rtl').onclick=e=>{const b=e.target.closest('[data-rk]');if(!b)return;const L=RT[b.dataset.rk];if(!L)return;const f=L[0],sh=Number(f.share_ratio),t=iso(kst());
   openLay(`<h3 id="lt" style="margin:0 0 4px">${esc(f.title)}</h3><p class="k" style="margin:0 0 14px">${esc(f.pen_name)}${sh<1?` · 공동 작가 지분 ${pct(sh)}`:''}</p><div class="tw"><table class="vm rlt"><caption class="sr-only">${esc(f.title)} 계약 비율</caption><thead><tr><th>구분</th><th>플랫폼</th><th>적용 기간</th><th class="r">작가 비율</th></tr></thead><tbody>${L.map(r=>`<tr><td class="k1">${KD[r.kind]||esc(r.kind)}</td><td class="k2">${r.platform_code?esc(pnm(r.platform_name||r.platform_code)):'전체 플랫폼'}</td><td class="k3">${r.effective_from} ~ ${r.effective_to||'계속'}${rateOn(r,t)?'<div class="ok" style="font-size:11.5px;font-weight:700">적용 중</div>':''}</td><td class="r k4"><b>${pct(r.author_rate)}</b></td></tr>`).join('')}</tbody></table></div>`)};
 const bars=(rows,color)=>{const mx=Math.max(...rows.map(r=>r.v),1);return rows.map(r=>`<div class="bar"><div class="bl">${esc(r.l)}</div><div style="flex:1;min-width:0">${r.t!==undefined?`<div class="bn">${esc(r.t)||'&nbsp;'}</div>`:''}<div class="bt" style="display:flex;align-items:center">${(()=>{const pc=Math.max(r.v/mx*100,0),sm=pc<35;return `<div class="bf" style="width:${pc}%;background:${color};flex:none">${sm?'':w0(r.v)}</div>${sm?`<span style="padding-left:8px;font-size:12px;font-weight:600;white-space:nowrap">${w0(r.v)}</span>`:''}`})()}</div></div></div>`).join('')};
-async function loadStats(){const t=kst(),m0=mon1(t.getUTCFullYear(),t.getUTCMonth()-5);
+async function loadStats0(){const t=kst(),m0=mon1(t.getUTCFullYear(),t.getUTCMonth()-5);
   const[a,b]=await Promise.all([SB.rpc('author_sales_summary',{p_from:iso(addD(t,-5)),p_to:iso(addD(t,-1)),p_unit:'day'}),SB.rpc('author_sales_summary',{p_from:iso(m0),p_to:iso(t),p_unit:'month'})]);
-  if(a.error||b.error){$('#stt').innerHTML='<p class="bad" style="text-align:center">통계를 불러오지 못했습니다.</p>';return}
+  if(a.error||b.error){$('#stt').innerHTML='<p class="bad" style="text-align:center">'+failHtml('stt','통계를 불러오지 못했습니다.')+'</p>';return}
   const D={},M={},T={};(a.data||[]).forEach(r=>D[r.period]=(D[r.period]||0)+Number(r.author_amount||0));
   (b.data||[]).forEach(r=>{const k=r.period.slice(0,7),v=Number(r.author_amount||0);M[k]=(M[k]||0)+v;T[r.title]=(T[r.title]||0)+v});
   const days=[1,2,3,4,5].map(i=>{const k=iso(addD(t,-i));return{l:k.slice(8)+'일',v:D[k]||0}}),
     mons=[0,1,2,3,4,5].map(i=>{const x=mon1(t.getUTCFullYear(),t.getUTCMonth()-i);return{l:(x.getUTCMonth()+1)+'월',v:M[iso(x).slice(0,7)]||0}}),
     top=Object.entries(T).sort((p,q)=>q[1]-p[1]).slice(0,5).map((x,i)=>({l:(i+1)+'위',t:x[0],v:x[1]}));while(top.length<5)top.push({l:top.length+1+'위',t:'',v:0});
   $('#stt').innerHTML=`<div class="bh">최근 5일 예상 정산액 추이</div><div class="bu">(단위: 원)</div>${bars(days,'#e8b23c')}<div class="bh">최근 6개월 예상 정산액 추이</div><div class="bu">(단위: 원)</div>${bars(mons,'#111')}<div class="bh">상위 5개 작품 매출</div><div class="bu">(단위: 원 · 작품별 예상 정산액 · 최근 6개월)</div>${bars(top,'#6f9f8a')}`}
+const loadStats=guard('stt','#stt','<p class="k" style="text-align:center">불러오는 중…</p>',h=>'<p class="bad" style="text-align:center">'+h+'</p>','통계를 불러오지 못했습니다.',loadStats0);
 let PLS=[],PSEL=new Set(['all']);
 const drawChips=()=>{const el=$('#pchips');   // 버튼은 한 번만 만들고 선택 상태만 갱신(깜빡임·잔상 방지)
   if(el.children.length!==PLS.length+1)el.innerHTML=[{code:'all',name:'전체'},...PLS].map(p=>`<button type="button" class="chp" data-c="${p.code}" aria-pressed="false">${esc(p.name)}</button>`).join('');

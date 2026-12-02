@@ -13,12 +13,12 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/css/tokens.css?v=2.33.1">
-<link rel="stylesheet" href="assets/css/base.css?v=2.33.1">
-<link rel="stylesheet" href="assets/css/shell.css?v=2.33.1">
-<link rel="stylesheet" href="assets/css/components.css?v=2.33.1">
-<link rel="stylesheet" href="assets/css/buttons.css?v=2.33.1">
-<link rel="stylesheet" href="assets/css/pages.css?v=2.33.1">
+<link rel="stylesheet" href="assets/css/tokens.css?v=2.33.2">
+<link rel="stylesheet" href="assets/css/base.css?v=2.33.2">
+<link rel="stylesheet" href="assets/css/shell.css?v=2.33.2">
+<link rel="stylesheet" href="assets/css/components.css?v=2.33.2">
+<link rel="stylesheet" href="assets/css/buttons.css?v=2.33.2">
+<link rel="stylesheet" href="assets/css/pages.css?v=2.33.2">
 <style>/* 시작 안내(#boot): 외부 CSS·JS가 안 떠도 보이도록 여기에 둠. 8초가 지나면 CSS만으로 "다시 시도" 링크가 나타남 */
 #boot{margin:96px auto 0;text-align:center}#boot[hidden]{display:none}#boot p{margin:0}#boot .bh{margin-top:14px;font-size:13px;visibility:hidden;animation:ywb 0s 8s forwards}
 #boot .bh a{display:inline-block;padding:12px 8px;color:#111;text-decoration:underline}@keyframes ywb{to{visibility:visible}}</style>
@@ -96,6 +96,13 @@
   <h1>접근 권한이 없습니다</h1>
   <p class="k">이 화면은 관리자 전용입니다. 작가용 화면은 준비 중입니다.</p>
   <button class="ghost out">로그아웃</button>
+</section>
+
+<section id="enterr" hidden>
+  <h1>정보를 불러오지 못했습니다</h1>
+  <p class="k">일시적인 연결 문제일 수 있습니다. 잠시 후 다시 시도해 주세요. 계속 안 되면 로그아웃한 뒤 다시 로그인해 주세요.</p>
+  <p class="bad" id="ere" role="status" aria-live="polite"></p>
+  <div class="row"><button type="button" id="ert">다시 시도</button><button type="button" class="ghost out">로그아웃</button></div>
 </section>
 
 <section id="app" hidden>
@@ -218,19 +225,19 @@
 <div id="rrnpk" hidden role="status" aria-live="polite" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:#fff;border:1px solid #17171A;padding:12px 14px;max-width:min(380px,calc(100vw - 24px));box-shadow:0 4px 18px rgba(0,0,0,.18)"></div>
 <div id="lay" class="lay" hidden><div class="lp" role="dialog" aria-modal="true" aria-labelledby="lt"><button class="ghost lx" id="lxb" type="button" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="lbody"></div></div></div>
 <script src="/libs/supabase-2.49.4.js"></script>
-<script src="assets/js/core/boot.js?v=2.33.1"></script>
-<script src="assets/js/core/loader.js?v=2.33.1"></script>
-<script src="assets/js/core/auth.js?v=2.33.1"></script>
-<script src="assets/js/core/enter.js?v=2.33.1"></script>
-<script src="assets/js/core/password.js?v=2.33.1"></script>
-<script src="assets/js/core/start-hash.js?v=2.33.1"></script>
-<script src="assets/js/core/embed.js?v=2.33.1"></script>
-<script src="assets/js/core/dates.js?v=2.33.1"></script>
-<script src="assets/js/core/session.js?v=2.33.1"></script>
-<script src="assets/js/core/layer.js?v=2.33.1"></script>
-<script src="assets/js/core/work-shared.js?v=2.33.1"></script>
-<script src="assets/js/core/statement-calc.js?v=2.33.1"></script>
-<script src="assets/js/core/statement-html.js?v=2.33.1"></script>
-<script src="assets/js/core/statement-print.js?v=2.33.1"></script>
-<script src="assets/js/core/error-report.js?v=2.33.1"></script>
-<script src="assets/js/core/invite.js?v=2.33.1"></script></body></html>
+<script src="assets/js/core/boot.js?v=2.33.2"></script>
+<script src="assets/js/core/loader.js?v=2.33.2"></script>
+<script src="assets/js/core/auth.js?v=2.33.2"></script>
+<script src="assets/js/core/enter.js?v=2.33.2"></script>
+<script src="assets/js/core/password.js?v=2.33.2"></script>
+<script src="assets/js/core/start-hash.js?v=2.33.2"></script>
+<script src="assets/js/core/embed.js?v=2.33.2"></script>
+<script src="assets/js/core/dates.js?v=2.33.2"></script>
+<script src="assets/js/core/session.js?v=2.33.2"></script>
+<script src="assets/js/core/layer.js?v=2.33.2"></script>
+<script src="assets/js/core/work-shared.js?v=2.33.2"></script>
+<script src="assets/js/core/statement-calc.js?v=2.33.2"></script>
+<script src="assets/js/core/statement-html.js?v=2.33.2"></script>
+<script src="assets/js/core/statement-print.js?v=2.33.2"></script>
+<script src="assets/js/core/error-report.js?v=2.33.2"></script>
+<script src="assets/js/core/invite.js?v=2.33.2"></script></body></html>

@@ -13,7 +13,7 @@ function inferParse(rows,hi,m,p){const h=rows[hi],L=[],E=[],g=(r,k)=>m[k]===unde
       let q=m.qty===undefined?1:numx(g(r,'qty'));const g0=m.gross===undefined?null:numx(g(r,'gross')),pr=m.price===undefined?null:numx(g(r,'price')),n0=m.net===undefined?null:numx(g(r,'net'));if(q==null)q=1;
       const gr=g0!=null?g0:(pr!=null?pr*q:null);if(gr==null)throw '판매금액을 찾을 수 없습니다';
       const rf=/취소|환불/.test(c(g(r,'type')))||c(g(r,'refund'))!==''||q<0||gr<0||(n0!=null&&n0<0),sg=rf?-1:1,iv=m.isbn===undefined?'':isbn(g(r,'isbn'));
-      const base={isbn:/^\d{13}$/.test(iv)?iv:'t:'+t,title:t,author:c(g(r,'author')),line_type:rf?'refund':'sale',channel:c(g(r,'channel')),sale_method:c(g(r,'method')),quantity:sg*Math.abs(q),
+      const base={isbn:/^\d{13}$/.test(iv)?iv:'t:'+t,title:t,author:au(g(r,'author')),line_type:rf?'refund':'sale',channel:c(g(r,'channel')),sale_method:c(g(r,'method')),quantity:sg*Math.abs(q),
         list_price:m.list===undefined?null:numx(g(r,'list')),sale_price:pr!=null?Math.abs(pr):(q?Math.round(Math.abs(gr)/Math.abs(q)):null),gross_amount:sg*Math.abs(gr),net_amount:n0==null?null:sg*Math.abs(n0),raw},
         dv=g(r,'date'),ds=c(dv);
       if(m.date!==undefined&&ds!==''){

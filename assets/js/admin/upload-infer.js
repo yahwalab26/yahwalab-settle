@@ -7,6 +7,19 @@ const SYN={title:['제목','도서명','상품명','작품명','콘텐츠명','�
   method:['판매유형','판매방식','대여소장'],type:['판매구분','판매형태','취소여부','상태'],refund:['환불일']};
 const nrm=v=>c(v).toLowerCase().replace(/[\s_\-\/()·.]/g,''),numx=v=>num(String(v??'').replace(/[원₩\s]/g,''));
 function guessMap(h){const m={},N=h.map(nrm);for(const[f,list]of Object.entries(SYN)){let i=N.findIndex(x=>list.includes(x));if(i<0)i=N.findIndex(x=>x&&list.some(t=>x.includes(t))&&!(f==='price'&&x.includes('정가')));if(i>=0)m[f]=i}return m}
+/* ---------- 플랫폼 판단: ① 전에 확인해 둔 같은 양식 ② 파일 이름 ③ 제목 줄·열 이름 안의 글자 ④ 판매처 열의 값 (찾지 못하면 직접 선택) ---------- */
+const PLK=[['알라딘','aladin'],['aladin','aladin'],['예스24','yes24'],['yes24','yes24'],['교보','kyobo'],['kyobo','kyobo'],['북큐브','bookcube'],['bookcube','bookcube'],['조아라','joara'],['joara','joara'],['리디','ridi'],['ridi','ridi']];
+const pfAll=t=>{const l=String(t??'').toLowerCase();return[...new Set(PLK.filter(([k])=>l.includes(k)).map(x=>x[1]))]},pfIn=t=>{const a=pfAll(t);return a.length===1?a[0]:''};   // 한 글자열에 두 플랫폼 이름이 있으면 판단하지 않음
+const SIGK=h=>h.map(nrm).filter(Boolean).join('|');
+const sigAll=()=>{try{return JSON.parse(localStorage.getItem('yw_sig')||'{}')}catch(_){return{}}};
+function sigSave(k,v){try{const a=sigAll(),ks=Object.keys(a);if(!(k in a)&&ks.length>=30)delete a[ks[0]];a[k]=v;localStorage.setItem('yw_sig',JSON.stringify(a))}catch(_){return}}   // 이 브라우저에만 저장(없어도 동작에는 영향 없음)
+function pfCol(rows,hi,col){const cnt={};let n=0;rows.slice(hi+1,hi+301).forEach(r=>{const v=c(r[col]);if(!v)return;n++;const p=pfIn(v);if(p)cnt[p]=(cnt[p]||0)+1});const e=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);return e.length&&e[0][1]>=n*.9?e[0][0]:''}
+function guessPlatform(rows,hi,map,name){const h=rows[hi],sv=sigAll()[SIGK(h)];
+  if(sv&&sv.p)return{p:sv.p,why:'전에 확인해 둔 같은 양식',sv};
+  let p=pfIn(name);if(p)return{p,why:'파일 이름'};
+  const top=new Set([...rows.slice(0,hi).map(r=>r.map(c).join(' ')),h.map(c).join(' ')].flatMap(pfAll));if(top.size===1)return{p:[...top][0],why:'파일 윗부분의 제목·열 이름'};
+  if(map.channel!==undefined){p=pfCol(rows,hi,map.channel);if(p)return{p,why:'판매처 열의 값'}}
+  return{p:'',why:''}}
 function inferParse(rows,hi,m,p){const h=rows[hi],L=[],E=[],g=(r,k)=>m[k]===undefined?'':r[m[k]];
   rows.slice(hi+1).forEach((r,n)=>{if(!r.some(x=>c(x)!==''))return;const t=c(g(r,'title')).replace(/\s+/g,' ');if(!t||['합계','총계','계'].includes(t))return;
     try{const raw={};h.forEach((k,i)=>{const v=c(r[i]);if(c(k)&&v!=='')raw[c(k)]=v});
@@ -25,14 +38,15 @@ function inferParse(rows,hi,m,p){const h=rows[hi],L=[],E=[],g=(r,k)=>m[k]===unde
 async function startInfer(rows,name,sha){let hi=-1,best=0,map={};
   rows.slice(0,15).forEach((r,i)=>{const m=guessMap(r),sc=Object.keys(m).length;if(m.title!==undefined&&(m.gross!==undefined||m.price!==undefined||m.net!==undefined)&&sc>best){best=sc;hi=i;map=m}});
   if(hi<0){QRES.push(`${name}: 알려진 양식이 아니며 열 이름에서 제목과 금액 열을 찾지 못했습니다. 첫 줄(제목 행)을 확인해 주세요.`);return nextFile()}
-  const low=name.toLowerCase(),G={'알라딘':'aladin',aladin:'aladin','예스24':'yes24',yes24:'yes24','교보':'kyobo',kyobo:'kyobo','북큐브':'bookcube',bookcube:'bookcube','조아라':'joara',joara:'joara','리디':'ridi',ridi:'ridi'},k=Object.keys(G).find(x=>low.includes(x));
-  S={p:k?G[k]:'',name,sha,rows,hi,map,inf:true,errs:[],lines:[],ps:'',pe:'',dup:0};await applyInfer()}
+  const g0=guessPlatform(rows,hi,map,name);if(g0.sv&&g0.sv.m)Object.entries(g0.sv.m).forEach(([f,nm])=>{const ix=rows[hi].findIndex(x=>nrm(x)===nm);if(ix>=0)map[f]=ix});   // 전에 확인한 열 연결을 그대로 사용(없는 열은 추정값 유지)
+  S={p:g0.p,why:g0.why,name,sha,rows,hi,map,inf:true,errs:[],lines:[],ps:'',pe:'',dup:0};await applyInfer()}
 async function applyInfer(){const s=S;if(!s.p){s.errs=['먼저 플랫폼을 선택하세요.'];s.lines=[];s.needDate=false;return render()}
   const{L,E}=inferParse(s.rows,s.hi,s.map,s.p);s.errs=E;s.needDate=L.some(l=>l.undated);
   if(s.needDate){s.raw=L;s.bc??={mode:'day',val:iso(addD(kst(),-1))};return await applyBc()}
   s.lines=E.length?[]:await withKeys(L,s.p);const D=s.lines.map(l=>l.sale_date||l.sale_month).sort();s.ps=D[0]||'';s.pe=D[D.length-1]||'';s.dup=0;if(!E.length&&s.lines.length)await markDup();render()}
 function infCard(){if(!S.inf)return '';const h=S.rows[S.hi],F={title:'제목',author:'저자',isbn:'ISBN',date:'일자',qty:'수량',gross:'판매금액',net:'정산액',list:'정가',price:'판매가',channel:'판매처',method:'판매유형',type:'취소·구분',refund:'환불일'};
-  return `<div class="card" style="text-align:left"><b>양식 자동 인식</b><p class="k" style="margin:4px 0 12px">알려진 양식이 아니어서 열 이름을 보고 추정했습니다. 잘못 연결된 항목은 바꿔 주세요.</p>
+  return `<div class="card" style="text-align:left"><b>양식 자동 인식</b><p class="k" style="margin:4px 0 6px">알려진 양식이 아니어서 열 이름을 보고 추정했습니다. 잘못 연결된 항목은 바꿔 주세요.</p>
+  <p class="${S.p?'k':'bad'}" style="font-size:12px;margin:0 0 12px">${S.p?`플랫폼: ${PN[S.p]} (근거: ${S.why||'직접 선택'}) — 맞는지 확인해 주세요.`:'플랫폼을 파일에서 찾지 못했습니다. 아래에서 직접 선택해 주세요.'}</p>
   <div class="row" style="justify-content:flex-start;gap:8px 18px"><label class="k" style="display:flex;gap:8px;align-items:center">플랫폼<select id="ip" style="width:auto"><option value="">선택…</option>${['ridi','kyobo','aladin','yes24','bookcube','joara'].map(c=>`<option value="${c}" ${S.p===c?'selected':''}>${PN[c]}</option>`).join('')}</select></label>
   ${Object.entries(F).map(([f,t])=>`<label class="k" style="display:flex;gap:8px;align-items:center">${t}<select data-f="${f}" style="width:auto;max-width:150px"><option value="">(없음)</option>${h.map((x,i)=>`<option value="${i}" ${S.map[f]===i?'selected':''}>${esc(c(x)||'열'+(i+1))}</option>`).join('')}</select></label>`).join('')}</div>
   <p class="k" style="font-size:12px;margin:10px 0 0">정산액 열이 없으면 플랫폼 정산율로 계산합니다. 일자 열이 없으면 아래에서 적용 일자를 지정합니다.</p></div>`}
@@ -48,7 +62,8 @@ const inRange=()=>S.lines.every(l=>S.p==='kyobo'?(l.sale_month>=S.ps.slice(0,7)+
 function render(){
   const s=S,U=unmatched(),gross=s.lines.reduce((a,l)=>a+l.gross_amount,0),net=s.p==='kyobo'?null:s.lines.reduce((a,l)=>a+l.net_amount,0);
   const by={};s.lines.forEach(l=>{const k=l.isbn;by[k]??={t:l.title,a:l.author,q:0,g:0};by[k].q+=l.quantity;by[k].g+=l.gross_amount});
-  const ok=!s.errs.length&&!Object.keys(U).length&&s.lines.length&&s.p;
+  const base=!s.errs.length&&!Object.keys(U).length&&s.lines.length&&s.p,W=base?warnList():[],sg=JSON.stringify(W);if(s.wsig!==sg){s.wsig=sg;s.wok=false}   // 경고 내용이 바뀌면 확인을 다시 받는다
+  const ok=base&&(!W.length||s.wok);
   $('#prev').innerHTML=`<div class="card">
     ${QRES.length?`<p class="ok" style="margin:0 0 10px;font-size:13px">${QRES.map(esc).join('<br>')}</p>`:''}<div class="row"><b>${PN[s.p]||'플랫폼 미선택'}</b><span class="k">${esc(s.name)}</span>${QTOT>1?`<span class="k">(${QTOT-QUE.length}/${QTOT})</span>`:''}</div>
     <div class="tw"><table style="margin-top:12px"><thead><tr><th>작품</th><th>작가</th><th class="r">수량</th><th class="r">판매금액</th></tr></thead><tbody>
@@ -61,12 +76,14 @@ function render(){
     <select data-sel="${i}"><option value="">작품 선택…</option><option value="__new">+ 새 작품으로 등록</option>${WORKS.map(w=>`<option value="${w.id}" ${w.title===t.replace(/^\[[^\]]*\]\s*/,'')?'selected':''}>${esc(w.title)}</option>`).join('')}</select>
     <select data-lbl="${i}">${['야화랩','트루비'].map(o=>`<option ${(S.lines.find(l=>l.isbn===i)||{}).pub===o?'selected':''}>${o}</option>`).join('')}</select><button class="ghost" data-link="${i}" data-title="${esc(t)}">연결</button></div>`).join('')}</div>`:''}
   ${infCard()}${bcCard()}${authCard()}
+  ${W.length?`<div class="card"><b class="bad">확인이 필요한 내용 ${W.length}건</b><p class="k" style="margin:6px 0 10px">아래 내용을 확인해야 등록할 수 있습니다.</p><ul style="margin:0 0 12px;padding-left:18px">${W.map(x=>`<li style="margin-bottom:4px;overflow-wrap:anywhere">${esc(x)}</li>`).join('')}</ul><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="wk" ${s.wok?'checked':''} style="margin-top:3px"><span>위 내용을 확인했고, 그대로 등록합니다</span></label></div>`:''}
   ${rowPrev()}<div class="card"><p style="margin:0">신규 <b>${s.lines.length-s.dup}건</b>${s.p==='kyobo'?(s.dup?` · 기존 ${s.dup}건은 새 값으로 갱신됩니다`:''):` · 중복 <b>${s.dup}건</b>은 건너뜁니다`}</p>
     <p class="k" style="margin:6px 0 0">이미 올린 행은 다시 추가되지 않고, 새 행만 저장됩니다.</p>
     <div class="row" style="margin-top:14px"><button id="go" ${ok?'':'disabled'}>확인하고 등록</button><button class="ghost" id="sk">${QUE.length?'건너뛰기':'취소'}</button><span id="msg"></span></div></div>`;
   if(s.needDate){$('#bm').onchange=e=>{S.bc.mode=e.target.value;S.bc.val=e.target.value==='day'?iso(addD(kst(),-1)):iso(addD(kst(),-1)).slice(0,7);applyBc()};$('#bv').onchange=e=>{S.bc.val=e.target.value;applyBc()}}
   $('#sk').onclick=()=>{S=null;nextFile()};
-  if(s.inf){$('#ip').onchange=e=>{S.p=e.target.value;applyInfer()};document.querySelectorAll('[data-f]').forEach(sel=>sel.onchange=e=>{const f=e.target.dataset.f;if(e.target.value==='')delete S.map[f];else S.map[f]=+e.target.value;applyInfer()})}
+  if(s.inf){$('#ip').onchange=e=>{S.p=e.target.value;S.why='직접 선택';applyInfer()};document.querySelectorAll('[data-f]').forEach(sel=>sel.onchange=e=>{const f=e.target.dataset.f;if(e.target.value==='')delete S.map[f];else S.map[f]=+e.target.value;applyInfer()})}
+  if($('#wk'))$('#wk').onchange=e=>{S.wok=e.target.checked;$('#go').disabled=!(base&&S.wok)};
   $('#go').onclick=commit}
 
 $('#prev').onclick=async e=>{if(e.target.closest&&e.target.closest('[data-pmore]')&&S){S.pn=(S.pn||10)+20;const r=$('#rpv');if(r)r.outerHTML=rowPrev();return}
@@ -95,8 +112,8 @@ async function linkAuthor(w,btn){const sel=$(`[data-asel="${w}"]`).value;if(!sel
 async function overlap(){const{data}=await SB.rpc('preview_upload_overlap',{p_platform:S.p,p_start:S.ps,p_end:S.pe});const o=data?.[0],el=$('#ov');
   if(el)el.innerHTML=o&&o.existing_rows>0?`<span class="bad">주의: 같은 기간의 기존 데이터 ${o.existing_rows}건(${won(o.existing_gross)})이 삭제되고 이 파일로 교체됩니다.</span>`:'같은 기간의 기존 데이터가 없어 새로 추가됩니다.'}
 
-async function commit(){const b=$('#go');b.disabled=true;$('#msg').textContent='업로드 중…';
+async function commit(){if(S.errs.length||!S.p||!S.lines.length||(warnList().length&&!S.wok))return;const b=$('#go');b.disabled=true;$('#msg').textContent='업로드 중…';
   const lines=S.lines.map(({isbn:i,title,author,pub,agg,undated,...x})=>({...x,is_agg:!!agg,work_id:ISBN[i]}));
   const{data,error}=await SB.rpc('commit_upload_v2',{p_batch:{platform_code:S.p,filename:S.name,file_sha256:S.sha,period_start:S.ps,period_end:S.pe},p_lines:lines});
   if(error){b.disabled=false;$('#msg').innerHTML=`<span class="bad">${esc(error.message)}</span>`;reportErr('업로드 확정',error.message);return}
-  QRES.push(`${S.name}: ${PN[S.p]} 신규 ${data.inserted}건 추가 · 중복 ${data.skipped}건 건너뜀${data.updated?` · ${data.updated}건 갱신`:''}`);S=null;loadFresh();loadUploads();nextFile()}
+  QRES.push(`${S.name}: ${PN[S.p]} 신규 ${data.inserted}건 추가 · 중복 ${data.skipped}건 건너뜀${data.updated?` · ${data.updated}건 갱신`:''}`);if(S.inf)sigSave(SIGK(S.rows[S.hi]),{p:S.p,m:Object.fromEntries(Object.entries(S.map).map(([f,i])=>[f,nrm(S.rows[S.hi][i])]))});S=null;loadFresh();loadUploads();nextFile()}

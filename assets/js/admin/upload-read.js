@@ -37,7 +37,10 @@ function detect(rows){for(let i=0;i<Math.min(rows.length,10);i++){const h=rows[i
   if(H('판매기간')&&H('판매금액'))return['kyobo',i]}return[null,0]}
 
 function parse(rows,p,hi){
-  const h=rows[hi].map(c),hz=rows[hi].map(hn),g=(r,k)=>r[hz.indexOf(hn(k))],L=[],E=[];let total=null;
+  const h=rows[hi].map(c),hz=rows[hi].map(hn),g=(r,k)=>r[hz.indexOf(hn(k))],L=[],E=[],W=[];let total=null,rm=0,rx='';
+  /* 필수 열이 없으면 빈 값이 0원으로 등록될 수 있으므로 여기서 멈춘다(열 이름은 공백 무시) */
+  const REQ={yes24:['서점판매가','출판사정산액','판매구분','판매일','전자책ISBN'],aladin:['판매가','정산액','판매형태','ISBN'],kyobo:['판매수량','판매금액']}[p]||[],miss=REQ.filter(k=>!hz.includes(hn(k)));
+  if(miss.length)return{L:[],E:[`필수 열을 찾지 못했습니다: ${miss.join(', ')} — 판매처 파일 양식이 바뀌었는지 확인해 주세요.`],W,total:null};
   rows.slice(hi+1).forEach((r,n)=>{
     if(!r.some(x=>c(x)!==''))return;
     const raw={};h.forEach((k,i)=>{const v=c(r[i]);if(k&&v!=='')raw[k]=v});
@@ -69,6 +72,7 @@ function parse(rows,p,hi){
         if(per==='합계'){total=num(g(r,'판매금액'));return}
         const day=typeof rv==='number'||/^\d{4}[-./]\d{1,2}[-./]\d{1,2}/.test(per)?dt(rv):null;       // 새 양식: 날짜(엑셀 날짜값) → 일 단위
         if(!day&&!/^\d{4}-\d{2}$/.test(per))throw `판매기간 형식 오류: ${per}`;                         // 예전 양식: 2026-09 → 월 단위
+        if(num(g(r,'판매수량'))==null||num(g(r,'판매금액'))==null)throw '판매수량 · 판매금액 중 빈 값이 있습니다';
         L.push({isbn:isbn(g(r,'epub isbn')),title:c(g(r,'상품명')),author:au(g(r,'저자명')),pub:c(g(r,'출판사')),line_type:'sale',
           ...(day?{granularity:'transaction',agg:true,sold_at:day.ts,sale_date:day.date,sale_month:day.month}:{granularity:'monthly',sale_date:null,sale_month:per+'-01'}),
           channel:c(g(r,'판매채널')),sale_method:c(g(r,'판매방식')),quantity:num(g(r,'판매수량')),list_price:num(g(r,'정가')),
@@ -81,10 +85,13 @@ function parse(rows,p,hi){
         if(!refund&&f!=='구매')throw `알 수 없는 판매구분: ${f}`;
         when=dt(refund&&rf!==''?g(r,'환불일'):g(r,'판매일'));if(refund&&c(g(r,'판매일'))!=='')orig=dt(g(r,'판매일')).ts;
         list=g(r,'출판사판매가');sale=g(r,'서점판매가');net=g(r,'출판사정산액');ik=g(r,'전자책ISBN');title=g(r,'도서명')}
+      if(c(sale)==='')throw '판매가가 비어 있습니다';
       const q=refund?-1:1,sp=Math.abs(num(sale)),nt=num(net);if(nt==null)throw '정산액 없음';
+      const rt=num(g(r,'원가율'));if(rt!=null&&sp>0&&Math.abs(Math.abs(nt)-sp*rt/100)>1){rm++;if(!rx)rx=`${c(title)} · 판매가 ${won(sp)} × 원가율 ${rt}% ≠ 정산액 ${won(Math.abs(nt))}`}
       L.push({isbn:isbn(ik),title:c(title),author:au(g(r,'저자명')),granularity:'transaction',line_type:refund?'refund':'sale',sold_at:when.ts,sale_date:when.date,
         sale_month:when.month,original_sold_at:orig,quantity:q,list_price:num(list),sale_price:sp,gross_amount:q*sp,net_amount:q*Math.abs(nt),raw});
     }catch(e){E.push(`${hi+n+2}행: ${e}`)}});
   if(p==='kyobo'&&total!=null){const s=L.reduce((a,l)=>a+l.gross_amount,0);if(s!==total)E.push(`합계 불일치: 행 합 ${won(s)} ≠ 파일의 합계 ${won(total)}`)}
   L.forEach((l,i)=>{if(!/^\d{13}$/.test(l.isbn)&&!/^t:./.test(l.isbn))E.push(`ISBN 인식 실패: "${l.isbn}" (${l.title})`)});
-  return{L,E,total}}
+  if(rm)W.push(`정산액이 '판매가 × 원가율'과 1원 넘게 다른 행이 ${rm}건 있습니다. 예: ${rx}`);
+  return{L,E,W,total}}

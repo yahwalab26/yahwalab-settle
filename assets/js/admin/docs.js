@@ -25,7 +25,7 @@ async function loadLogs(){const el=$('#dlog');if(!el)return;const mv=monVal('#lg
   const nm=r=>(r.action==='person_view'||r.action==='rrn_set')?(AUTHORS.filter(a=>a.person_id===r.target_id).map(a=>a.pen_name).join(', ')||String(r.target_id||'').slice(0,8)):(r.label||'-');
   el.innerHTML=`<div class="tw"><table><caption class="sr-only">접근 기록</caption><thead><tr><th>일시</th><th class="hm">관리자</th><th>구분</th><th>대상</th></tr></thead><tbody>${L.map(r=>`<tr><td>${new Date(r.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</td><td class="hm">${esc(r.admin_email||'-')}</td><td>${LGA[r.action]||esc(r.action)}</td><td>${esc(nm(r))}</td></tr>`).join('')}</tbody></table></div>`}
 const LLR={admin:'관리자',author:'작가'};
-let LLRO='admin'; /* 로그인 기록 보기: 관리자/작가 */
+let LLRO='admin',LLD=[],LLN=20; /* 로그인 기록 보기: 관리자/작가 · LLD 받아 온 행 · LLN 지금 보이는 줄 수(20줄씩 더보기) */
 async function loadLoginLogs(){const el=$('#dll');if(!el)return;const mv=monVal('#llm'),my=++LLT,y=+mv.slice(0,4),mo=+mv.slice(5,7),from=new Date(Date.UTC(y,mo-1,1)-9*36e5).toISOString(),to=new Date(Date.UTC(y,mo,1)-9*36e5).toISOString(),adm=LLRO==='admin';
   $('#llr').innerHTML=['admin','author'].map(r=>`<button type="button" class="chp" data-lr="${r}" aria-pressed="${r===LLRO}">${LLR[r]}</button>`).join('');
   el.innerHTML='<p class="k">불러오는 중…</p>';
@@ -34,7 +34,10 @@ async function loadLoginLogs(){const el=$('#dll');if(!el)return;const mv=monVal(
   if(error){el.innerHTML='<p class="bad">로그인 기록을 불러오지 못했습니다. '+esc(error.message)+'</p>';return}
   const L=data||[];if(!L.length){el.innerHTML='<p class="k">'+mv.replace('-','년 ')+'월에는 '+LLR[LLRO]+' 로그인 기록이 없습니다.</p>';return}
   if(cn)cn.textContent='총 '+(count??L.length).toLocaleString('ko-KR')+'건'+((count||0)>L.length?' (최근 '+L.length.toLocaleString('ko-KR')+'건만 표시)':'');
-  el.innerHTML=`<div class="tw"><table><caption class="sr-only">${LLR[LLRO]} 로그인 기록</caption><thead><tr><th>일시</th><th>계정</th><th class="hm">기기</th>${adm?'<th class="hm">IP</th>':''}</tr></thead><tbody>${L.map(r=>`<tr><td>${new Date(r.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</td><td>${esc(r.email||'-')}</td><td class="hm">${esc(r.ua||'-')}</td>${adm?`<td class="hm">${esc(r.ip||'-')}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
+  LLD=L;LLN=20;llDraw()}
+function llDraw(){const el=$('#dll');if(!el)return;const L=LLD,adm=LLRO==='admin',n=Math.min(LLN,L.length);
+  el.innerHTML=`<div class="tw"><table><caption class="sr-only">${LLR[LLRO]} 로그인 기록</caption><thead><tr><th>일시</th><th>계정</th><th class="hm">기기</th>${adm?'<th class="hm">IP</th>':''}</tr></thead><tbody>${L.slice(0,n).map(r=>`<tr><td>${new Date(r.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</td><td>${esc(r.email||'-')}</td><td class="hm">${esc(r.ua||'-')}</td>${adm?`<td class="hm">${esc(r.ip||'-')}</td>`:''}</tr>`).join('')}</tbody></table></div>${n<L.length?`<div style="text-align:center;margin-top:10px"><button type="button" class="chp" data-llmore>더보기 (${n}/${L.length})</button></div>`:''}`}
+$('#dll').onclick=e=>{if(e.target.closest('[data-llmore]')){LLN+=20;llDraw()}};
 async function viewDoc(id){openLay('<p class="k">불러오는 중…</p>');const{data,error}=await call({action:'company_doc_get',id});if(error)return openLay(`<p class="bad">${esc(error)}</p>`);
   const bytes=Uint8Array.from(atob(data.data),c=>c.charCodeAt(0));if(DCURL)URL.revokeObjectURL(DCURL);DCURL=URL.createObjectURL(new Blob([bytes],{type:data.mime}));
   openLay(`<div class="row" style="justify-content:flex-end;margin-bottom:12px"><a href="${DCURL}" target="_blank" rel="noopener" class="k" style="text-decoration:underline">새 창에서 열기</a></div><h3 id="lt" style="margin:0 0 10px">${esc(data.title||'자료')}</h3>${data.mime==='application/pdf'?`<iframe src="${DCURL}" title="${esc(data.title||'자료')}" style="width:100%;height:70vh;border:1px solid var(--line)"></iframe>`:`<img src="${DCURL}" alt="${esc(data.title||'자료')}" style="max-width:100%;display:block;margin:0 auto;border:1px solid var(--line)">`}`)}

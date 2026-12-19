@@ -20,6 +20,10 @@ function drawWeek(){const t=kst(),mon=addD(t,-((t.getUTCDay()+6)%7)),today=iso(t
   $('#tw').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="k">이번 주 정산액 (월~오늘)</div><div style="font-size:22px;font-weight:700">${won(tot)}</div></div><div class="k" style="text-align:right">지난주 전체<br><b style="color:var(--ink)">${won(lw)}</b></div></div>
   <div style="display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:14px">${days.map(x=>`<div style="flex:1;min-width:0;text-align:center"><div class="k" style="font-size:11px">${x.f?'':man(x.v)}</div><div style="height:${x.f?0:Math.max(x.v/mx*70,x.v?2:0)}px;background:var(--ink);margin:2px 0"></div><div class="k" style="font-size:12px">${x.l}</div></div>`).join('')}</div>
   <p class="k" style="font-size:12px;margin:8px 0 0">전일 분까지 업로드된 데이터 기준입니다.</p>`}
+let DTN=10,DTK='',SRL=[];   /* 판매 상세: 처음 10줄, 더보기로 20줄씩. 월·플랫폼·레이블이 바뀌면 다시 10줄 */
+function dtDraw(){const n=Math.min(DTN,SRL.length);
+  $('#dt').innerHTML=SRL.slice(0,n).map(r=>`<tr><td class="cc">${r.sale_date||(r.sale_month||'').slice(0,7)+' 월'}</td><td class="cc">${PN[r.platform_code]||r.platform_code}</td><td>${esc(r.title)}</td><td class="r">${r.quantity}</td><td class="r">${won(r.gross)}</td><td class="r">${won(r.net)}</td><td class="r">${won(r.author_amt)}</td></tr>`).join('')+(n<SRL.length?`<tr><td colspan="7" style="text-align:center"><button type="button" class="chp" data-dmore>더보기 (${n}/${SRL.length}) · 합계는 전체 기준</button></td></tr>`:'')||'<tr><td colspan="7" class="k em">이 달의 데이터가 없습니다.</td></tr>';}
+$('#dt').onclick=e=>{if(e.target.closest('[data-dmore]')){DTN+=20;dtDraw()}};
 function drawDetail(){const base=DD.filter(r=>vis(r.label)),rows=base.filter(r=>DP==='all'||r.platform_code===DP),LB={};rows.forEach(r=>LB[r.label]=(LB[r.label]||0)+Number(r.net));
   const tot=sum(rows,'net'),card=(t,v,s)=>`<div class="card" style="flex:1 1 200px;margin:0"><div class="k">${t}</div><div style="font-size:22px;font-weight:700">${won(v)}</div>${s?`<div class="k" style="font-size:12px">${s}</div>`:''}</div>`;
   const aut=sum(rows,'author_amt'),nr=sum(rows,'no_rate'),pure=card('내 순수 매출 (작가 몫 제외)',tot-aut,`정산액 − 작가 몫${nr?` · 계약 비율 미설정 ${nr}건은 작가 몫 0원으로 계산`:''}`);
@@ -30,7 +34,7 @@ function drawDetail(){const base=DD.filter(r=>vis(r.label)),rows=base.filter(r=>
   $('#ppt').innerHTML=PT.map(x=>`<tr><td>${PL[x.k]}</td><td class="r">${x.q.toLocaleString('ko-KR')}</td><td class="r">${won(x.g)}</td><td class="r">${won(x.n)}</td></tr>`).join('');
   $('#pptf').innerHTML=`<tr><td><b>합계</b></td><td class="r"><b>${sum(PT,'q').toLocaleString('ko-KR')}</b></td><td class="r"><b>${won(sum(PT,'g'))}</b></td><td class="r"><b>${won(sum(PT,'n'))}</b></td></tr>`;
   const SR=SALES.filter(r=>vis(r.label)&&(DP==='all'||r.platform_code===DP));
-  $('#dt').innerHTML=SR.map(r=>`<tr><td class="cc">${r.sale_date||(r.sale_month||'').slice(0,7)+' 월'}</td><td class="cc">${PN[r.platform_code]||r.platform_code}</td><td>${esc(r.title)}</td><td class="r">${r.quantity}</td><td class="r">${won(r.gross)}</td><td class="r">${won(r.net)}</td><td class="r">${won(r.author_amt)}</td></tr>`).join('')||'<tr><td colspan="7" class="k em">이 달의 데이터가 없습니다.</td></tr>';
+  {const k=$('#dm').value+'|'+DP+'|'+LV;if(k!==DTK){DTK=k;DTN=10}}SRL=SR;dtDraw();
   $('#dtf').innerHTML=SR.length?`<tr><td colspan="3"><b>합계</b></td><td class="r"><b>${sum(SR,'quantity')}</b></td><td class="r"><b>${won(sum(SR,'gross'))}</b></td><td class="r"><b>${won(sum(SR,'net'))}</b></td><td class="r"><b>${won(sum(SR,'author_amt'))}</b></td></tr>`:'';
   const miss=sum(rows,'missing');$('#dn').textContent=miss?`정산율이 설정되지 않아 금액이 계산되지 않은 ${miss}건이 있습니다. (교보문고는 정산율 설정 필요)`:'';
   const W={};base.forEach(r=>{const o=W[r.work_id]??={t:r.title,l:r.label,q:0,n:0};o.q+=Number(r.quantity);o.n+=Number(r.net)});

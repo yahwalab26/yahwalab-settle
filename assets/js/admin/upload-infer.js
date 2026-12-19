@@ -69,7 +69,8 @@ function render(){
   if(s.inf){$('#ip').onchange=e=>{S.p=e.target.value;applyInfer()};document.querySelectorAll('[data-f]').forEach(sel=>sel.onchange=e=>{const f=e.target.dataset.f;if(e.target.value==='')delete S.map[f];else S.map[f]=+e.target.value;applyInfer()})}
   $('#go').onclick=commit}
 
-$('#prev').onclick=async e=>{if(e.target.dataset.alink)return linkAuthor(e.target.dataset.alink,e.target);const i=e.target.dataset.link;if(!i)return;
+$('#prev').onclick=async e=>{if(e.target.closest&&e.target.closest('[data-pmore]')&&S){S.pn=(S.pn||10)+20;const r=$('#rpv');if(r)r.outerHTML=rowPrev();return}
+  if(e.target.dataset.alink)return linkAuthor(e.target.dataset.alink,e.target);const i=e.target.dataset.link;if(!i)return;
   const sel=$(`[data-sel="${i}"]`).value;if(!sel)return alert('연결할 작품을 선택하세요.');
   let wid=sel;e.target.disabled=true;
   if(sel==='__new'){const{data,error}=await SB.from('works').insert({title:e.target.dataset.title.replace(/^\[[^\]]*\]\s*/,''),label:$(`[data-lbl="${i}"]`).value}).select('id').single();

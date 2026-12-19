@@ -7,7 +7,7 @@ let WR=[],DY=[],CT=[],LV='야화랩',SALES=[];const vis=l=>LV==='야화랩'||l==
 async function loadHome(ev){const m=$('#dm');monVal('#dm');const t=kst(),mon=iso(addD(t,-((t.getUTCDay()+6)%7)));
   const[w,d,y,sr,c]=await Promise.all([SB.rpc('admin_weekly',{p_weeks:8}),SB.rpc('admin_detail',{p_month:m.value+'-01'}),SB.rpc('admin_daily',{p_from:mon,p_to:iso(t)}),SB.rpc('admin_sales_rows',{p_month:m.value+'-01'}),SB.from('contracts').select('id,work_id,platform_code,author_rate,effective_from,effective_to,kind,note')]);
   const er=w.error||d.error||y.error;if(er){reportErr('현황 조회',er.message);return}
-  DD=d.data||[];WR=w.data||[];DY=y.data||[];SALES=sr.data||[];CT=c.data||[];drawWeekly();drawWeek();drawDetail();drawRenew();if(!(ev&&ev.type==='change'))loadYear();else drawYear()}
+  DD=d.data||[];WR=w.data||[];DY=y.data||[];SALES=sr.data||[];CT=c.data||[];drawWeekly();drawWeek();drawDetail();drawRenew();if(!(ev&&ev.type==='change'))loadYear();else drawYear();rgBoot()}
 function drawWeekly(){const R=WR.filter(r=>vis(r.label)),W=[...new Set(R.map(r=>r.week_start))].sort(),by={};R.forEach(r=>{(by[r.week_start]??={})[r.label]=Number(r.net)});
   if(!W.length){$('#wk').innerHTML='<p class="k" style="margin:0">표시할 주간 데이터가 없습니다.</p>';return}
   const tot=w=>Object.values(by[w]).reduce((a,b)=>a+b,0),max=Math.max(...W.map(tot),1);
@@ -64,5 +64,47 @@ function drawYear(){if(!YR.length)return;
 const yrPick=e=>{const c=e.target.closest('[data-ymode]');if(c){loadYear(c.dataset.ymode);return}const b=e.target.closest('[data-ym]');if(!b)return;$('#dm').value=b.dataset.ym;$('#dm').dispatchEvent(new Event('change'));scrollTo({top:0,behavior:'smooth'})};
 $('#yr').onclick=yrPick;$('#yr').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ym]')){e.preventDefault();yrPick(e)}};
 $('#dm').onchange=loadHome;
-$('#lv').onclick=e=>{const b=e.target.closest('[data-lv]');if(b){LV=b.dataset.lv;drawWeekly();drawWeek();drawDetail();drawYear()}};
+$('#lv').onclick=e=>{const b=e.target.closest('[data-lv]');if(b){LV=b.dataset.lv;drawWeekly();drawWeek();drawDetail();drawYear();rgShow()}};
 $('#wl').onclick=e=>{const b=e.target.closest('[data-w]');if(b)openWork(b.dataset.w)};
+
+/* ---------- 기간별 판매 합계: 연도 버튼 · 직접 고른 기간 · 최근 5년 요약 (읽기 전용 — 기존 조회 admin_sales_rows·admin_detail만 사용, 금액 계산 없음) ---------- */
+let RGO=null,RGC={},RGI=0,RGT=0,RG5=null;const RGMAX=36,rgPad=n=>String(n).padStart(2,'0'),rgLast=m=>iso(new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)));
+function rgMonths(f,t){const o=[];let y=+f.slice(0,4),m=+f.slice(5,7);const ey=+t.slice(0,4),em=+t.slice(5,7);while(y<ey||(y===ey&&m<=em)){o.push(y+'-'+rgPad(m));if(++m>12){m=1;y++}}return o}
+async function rgFetch(m){const c=RGC[m];if(c&&Date.now()-c.t<3e5)return c.rows;const r=await SB.rpc('admin_sales_rows',{p_month:m+'-01'});if(r.error)throw r.error;RGC[m]={t:Date.now(),rows:r.data||[]};return RGC[m].rows}
+function rgChips(){const el=$('#rgy');if(!el)return;const cy=kst().getUTCFullYear(),tag=RGO?RGO.tag:'';let h='';for(let y=cy;y>=YEAR0;y--)h+=`<button type="button" class="chp" data-rgy="${y}" aria-pressed="${String(y)===tag}">${y}년</button>`;el.innerHTML=h}
+async function rgLoad(f,t,tag){const el=$('#rgo');if(!el)return;
+  if(!f||!t||f>t){el.innerHTML='<p class="bad" style="margin:0">시작일과 종료일을 확인해 주세요. 시작일이 종료일보다 늦을 수 없습니다.</p>';return}
+  const now=iso(kst()).slice(0,7),ms=rgMonths(f,t).filter(m=>m<=now);
+  if(ms.length>RGMAX){el.innerHTML=`<p class="bad" style="margin:0">한 번에 ${RGMAX}개월까지 조회할 수 있습니다. 기간을 나눠 조회해 주세요.</p>`;return}
+  const my=++RGT;el.innerHTML='<p class="k" style="margin:0">불러오는 중…</p>';
+  try{const rs=await Promise.all(ms.map(rgFetch));if(my!==RGT)return;RGO={f,t,tag,rows:ms.map((m,i)=>({m,rows:rs[i]}))};rgShow()}
+  catch(e){if(my!==RGT)return;reportErr('기간별 판매 조회',(e&&e.message)||e);el.innerHTML='<p class="bad" style="margin:0">불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>'}}
+function rgShow(){const el=$('#rgo');if(!el)return;rgChips();rg5Show();if(!RGO)return;const{f,t,rows}=RGO,M={},P={};let skip=0;
+  rows.forEach(({m,rows:R})=>{const full=m+'-01'>=f&&rgLast(m)<=t;R.forEach(r=>{if(!vis(r.label))return;
+    if(r.sale_date){if(r.sale_date<f||r.sale_date>t)return}else if(!full){skip++;return}
+    const o=M[m]??={q:0,g:0,n:0,a:0},p=P[r.platform_code]??={q:0,g:0,n:0};o.q+=Number(r.quantity);o.g+=Number(r.gross);o.n+=Number(r.net);o.a+=Number(r.author_amt);p.q+=Number(r.quantity);p.g+=Number(r.gross);p.n+=Number(r.net)})});
+  const T=Object.values(M).reduce((s,o)=>({q:s.q+o.q,g:s.g+o.g,n:s.n+o.n,a:s.a+o.a}),{q:0,g:0,n:0,a:0}),
+    card=(l,v,s)=>`<div class="card" style="flex:1 1 180px;margin:0"><div class="k">${l}</div><div style="font-size:20px;font-weight:700">${won(v)}</div>${s?`<div class="k" style="font-size:12px">${s}</div>`:''}</div>`,
+    PL=Object.entries(P).sort((a,b)=>b[1].g-a[1].g),ML=rows.map(x=>[x.m,M[x.m]]).filter(x=>x[1]);
+  el.innerHTML=`<p class="k" style="margin:0 0 10px">${f} ~ ${t} · ${LV==='야화랩'?'야화랩 전체':'트루비'} 기준</p>
+  <div class="row" style="gap:12px;align-items:stretch">${card('판매액',T.g,'수량 '+T.q.toLocaleString('ko-KR'))}${card('수익액',T.n)}${card('작가 정산액(예상)',T.a)}${card('내 순수 매출',T.n-T.a,'수익액 − 작가 몫')}</div>
+  ${PL.length?`<div class="xs" style="margin-top:12px"><table class="fix"><caption class="sr-only">플랫폼별 합계</caption><thead><tr><th>플랫폼</th><th class="r">수량</th><th class="r">판매액</th><th class="r">수익액</th></tr></thead><tbody>${PL.map(([k,x])=>`<tr><td>${PN[k]||k}</td><td class="r">${x.q.toLocaleString('ko-KR')}</td><td class="r">${won(x.g)}</td><td class="r">${won(x.n)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="k em" style="margin:12px 0 0">이 기간의 데이터가 없습니다.</p>'}
+  ${ML.length>1?`<div class="xs" style="margin-top:12px"><table class="fix"><caption class="sr-only">월별 합계</caption><thead><tr><th>월</th><th class="r">수량</th><th class="r">판매액</th><th class="r">수익액</th></tr></thead><tbody>${ML.map(([m,x])=>`<tr><td>${m}</td><td class="r">${x.q.toLocaleString('ko-KR')}</td><td class="r">${won(x.g)}</td><td class="r">${won(x.n)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${skip?`<p class="k" style="font-size:12px;margin:8px 0 0">월 단위로만 올라온 자료 ${skip}건은 기간이 그 달 전체를 덮을 때만 합산됩니다.</p>`:''}`}
+async function rg5Load(){const el=$('#rg5');if(!el)return;const cy=kst().getUTCFullYear(),now=iso(kst()).slice(0,7),y0=Math.max(cy-4,YEAR0),ms=[];
+  for(let y=y0;y<=cy;y++)for(let k=1;k<=12;k++){const m=y+'-'+rgPad(k);if(m<=now)ms.push(m)}
+  el.innerHTML='<p class="k" style="margin:0">불러오는 중…</p>';
+  try{const rs=await Promise.all(ms.map(m=>SB.rpc('admin_detail',{p_month:m+'-01'})));const bad=rs.find(r=>r.error);if(bad)throw bad.error;
+    RG5={cy,y0,ms,rows:rs.map(r=>r.data||[])};rg5Show()}
+  catch(e){reportErr('최근 5년 조회',(e&&e.message)||e);el.innerHTML='<p class="bad" style="margin:0">불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>'}}
+function rg5Show(){const el=$('#rg5');if(!el||!RG5)return;const{cy,y0,ms,rows}=RG5,Y={};
+  ms.forEach((m,i)=>{const y=+m.slice(0,4),o=Y[y]??={n:0,a:0,mc:0};o.mc++;rows[i].filter(r=>vis(r.label)).forEach(r=>{o.n+=Number(r.net);o.a+=Number(r.author_amt)})});
+  const ys=[];for(let y=cy;y>=y0;y--)ys.push(y);
+  el.innerHTML=`<p class="k" style="margin:0 0 8px">최근 5년 수익액(정산액) · ${LV==='야화랩'?'야화랩 전체':'트루비'} 기준</p>
+  <div class="xs"><table class="fix"><caption class="sr-only">최근 5년 요약</caption><thead><tr><th>연도</th><th class="r">수익액</th><th class="r hm">작가 정산액(예상)</th><th class="r">월 평균</th><th class="r hm">전년 대비</th></tr></thead><tbody>${ys.map(y=>{const o=Y[y]||{n:0,a:0,mc:1},p=Y[y-1],yoy=y<cy&&p&&p.n>0?((o.n-p.n)/p.n*100).toFixed(0)+'%':'–';
+    return `<tr><td>${y}년${y===cy?' (진행 중)':''}</td><td class="r">${won(o.n)}</td><td class="r hm">${won(o.a)}</td><td class="r">${won(Math.round(o.n/Math.max(o.mc,1)))}</td><td class="r hm">${yoy}</td></tr>`}).join('')}</tbody></table></div>
+  ${y0>cy-4?`<p class="k" style="font-size:12px;margin:8px 0 0">${y0}년부터 조회합니다(월별 정산액과 같은 기준). 판매액은 위 연도 버튼에서 확인하세요.</p>`:''}`}
+function rgBoot(){if(!$('#rg'))return;if(RGI){rgShow();return}RGI=1;$('#rg5').innerHTML='<button type="button" class="ghost" id="rg5b">최근 5년 요약 보기</button>';rgYear(kst().getUTCFullYear())}
+function rgYear(y){$('#rgf').value=y+'-01-01';$('#rgt').value=y+'-12-31';return rgLoad(y+'-01-01',y+'-12-31',String(y))}
+if($('#rg'))$('#rg').onclick=e=>{const b=e.target.closest('[data-rgy]');if(b)return rgYear(+b.dataset.rgy);
+  if(e.target.closest('#rgb'))return rgLoad($('#rgf').value,$('#rgt').value,'custom');if(e.target.closest('#rg5b'))return rg5Load()};

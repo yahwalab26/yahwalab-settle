@@ -2,7 +2,11 @@
    index.html 또는 core/loader.js의 순서대로 로드(앞 파일의 변수·함수를 뒤 파일이 전역으로 씀). 순서를 바꾸면 깨질 수 있음 */
 /* ---------- 메일 링크로 들어온 경우: 버튼을 눌러야 계정 활성화 ---------- */
 const QP=new URLSearchParams(location.search);
-$('#ab').onclick=async e=>{e.target.disabled=true;$('#ae2').textContent='';
+/* 이미 로그인한 브라우저(관리자 등)에서 작가용 링크를 열면 그 계정으로 바뀌므로 먼저 알리고 한 번 더 확인한다 */
+let HAD='';
+if(QP.get('th'))SB.auth.getSession().then(({data})=>{HAD=data.session?.user?.email||'';if(HAD)$('#ae2').textContent=`지금 ${HAD} 계정으로 로그인되어 있습니다. 계속하면 링크 주인의 계정으로 바뀝니다.`}).catch(e=>dbg('로그인 상태 확인',e));
+$('#ax').onclick=()=>location.replace(location.pathname);
+$('#ab').onclick=async e=>{if(HAD&&!confirm(`${HAD} 계정에서 로그아웃되고 링크 주인의 계정으로 바뀝니다. 작가에게 보낼 링크라면 취소해 주세요. 계속할까요?`))return;e.target.disabled=true;$('#ae2').textContent='';
   const{data,error}=await SB.auth.verifyOtp({token_hash:QP.get('th'),type:QP.get('t')==='recovery'?'recovery':'invite'});
   if(error){e.target.disabled=false;return $('#ae2').textContent='링크가 만료되었거나 이미 사용되었습니다. 담당자에게 재발급을 요청해 주세요.'}
   history.replaceState(null,'',location.pathname+'#/home');stamp();enter(data.user)};

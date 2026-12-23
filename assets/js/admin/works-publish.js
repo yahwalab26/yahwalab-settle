@@ -25,7 +25,7 @@ async function bkPublish(){const put=(t,c)=>{BKP={t,c};const e=$('#bkpub');if(e)
   if(r.error)return put('홈페이지 반영 요청 실패: '+r.error+' — 저장은 되어 있습니다. "홈페이지에 다시 반영"으로 다시 시도해 주세요.','bad');
   put('홈페이지 반영을 요청했습니다. 1~2분 뒤 홈페이지에서 확인해 주세요.','ok')}
 async function loadBooks(){const el=$('#pg-books');if(!el)return;
-  const[,r]=await Promise.all([loadRefs(),SB.from('works').select('id,title,label,release_date,public_listed,genre,cover_path,blog_url,sort_order').order('title')]);
+  const[,r]=await Promise.all([loadRefs(),SB.from('works').select('id,title,label,release_date,public_listed,genre,cover_path,blog_url,sort_order,publish_on').order('title')]);
   if(r.error){el.innerHTML='<p class="bad">작품을 불러오지 못했습니다. '+esc(r.error.message)+'</p>';return}
   BK=r.data||[];drawBooks()}
 const bkNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
@@ -33,7 +33,7 @@ function bkFilt(){const on=bkListed(),off=BK.filter(w=>!w.public_listed).sort((a
   let L=BKF==='on'?on:BKF==='off'?off:BKF==='miss'?[...on,...off].filter(w=>bkMiss(w).length):[...on,...off];
   const q=bkNorm(BKQ);return q?L.filter(w=>bkNorm(w.title+' '+bkNames(w.id)+' '+(w.label||'')).includes(q)):L}
 function drawBookRows(){const el=$('#bkrows');if(!el)return;const L=bkFilt(),drag=BKF==='on'&&!bkNorm(BKQ);
-  const row=w=>{const m=bkMiss(w);return `<tr data-wid="${w.id}"${w.public_listed?' data-on':''}><td>${esc(w.title)}<div class="k" style="font-size:11.5px">${esc(bkNames(w.id)||'필명 미연결')}${w.label?' · '+esc(w.label):''}</div></td><td>${w.public_listed?'<b class="ok">공개</b>':'<span class="k">비공개</span>'}${!w.public_listed&&m.length&&m.length<4?`<div class="k" style="font-size:11.5px">미입력: ${m.join(', ')}</div>`:''}</td><td class="r">${w.public_listed&&drag?`<button class="ghost bkg" data-grip="${w.id}" title="끌어서 순서 변경 (키보드: ↑ ↓)" aria-label="순서 변경: ${esc(w.title)} — 끌거나 위·아래 화살표 키">⠿</button>`:''}<button class="ghost" data-be="${w.id}">편집</button></td></tr>`};
+  const row=w=>{const m=bkMiss(w);return `<tr data-wid="${w.id}"${w.public_listed?' data-on':''}><td>${esc(w.title)}<div class="k" style="font-size:11.5px">${esc(bkNames(w.id)||'필명 미연결')}${w.label?' · '+esc(w.label):''}</div></td><td>${w.public_listed?'<b class="ok">공개</b>':w.publish_on?`<b>예약</b><div class="k" style="font-size:11.5px">${esc(w.publish_on)} 9시</div>`:'<span class="k">비공개</span>'}${!w.public_listed&&m.length&&m.length<4?`<div class="k" style="font-size:11.5px">미입력: ${m.join(', ')}</div>`:''}</td><td class="r">${w.public_listed&&drag?`<button class="ghost bkg" data-grip="${w.id}" title="끌어서 순서 변경 (키보드: ↑ ↓)" aria-label="순서 변경: ${esc(w.title)} — 끌거나 위·아래 화살표 키">⠿</button>`:''}<button class="ghost" data-be="${w.id}">편집</button></td></tr>`};
   el.innerHTML=L.length?L.map(row).join(''):`<tr><td colspan="3" class="k" style="text-align:center">${BK.length?'조건에 맞는 작품이 없습니다.':'작품이 없습니다.'}</td></tr>`;
   const c={all:BK.length,on:BK.filter(w=>w.public_listed).length,off:BK.filter(w=>!w.public_listed).length,miss:BK.filter(w=>bkMiss(w).length).length};
   document.querySelectorAll('#bkf [data-bkf]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.bkf===BKF));b.querySelector('i').textContent=c[b.dataset.bkf]});
@@ -58,27 +58,32 @@ function drawBookEdit(){const el=$('#bke'),w=BK.find(x=>x.id===BKSEL);if(!el)ret
   <div style="flex:1 1 240px;min-width:0"><div class="row" style="justify-content:flex-start;gap:10px"><label class="k" for="bkg">장르</label><select id="bkg" style="width:auto"><option value="">미지정</option>${BKG.map(g=>opt(g,w.genre)).join('')}</select><label class="k" for="bkl">레이블</label><select id="bkl" style="width:auto"><option value="">미지정</option>${['트루비','야화랩'].map(g=>opt(g,w.label)).join('')}</select></div>
   <div class="row" style="justify-content:flex-start;gap:10px;margin-top:10px"><label class="k" for="bkd">출간일</label><input id="bkd" type="date" value="${esc(w.release_date||'')}"></div>
   <div style="margin-top:10px"><label class="k" for="bku">블로그 글 주소</label><input id="bku" type="text" inputmode="url" placeholder="https://blog.naver.com/yahwalab/…" value="${esc(w.blog_url||'')}" maxlength="300"></div>
-  <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px"><input type="checkbox" id="bkp" ${w.public_listed?'checked':''} style="width:18px;height:18px"> 홈페이지에 공개</label></div></div>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px"><input type="checkbox" id="bkp" ${w.public_listed?'checked':''} style="width:18px;height:18px"> 홈페이지에 공개</label>
+   <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="bkr" ${!w.public_listed&&w.publish_on?'checked':''} style="width:18px;height:18px"> 예약 공개 (오전 9시)</label>
+   <div class="row" id="bkrbox"${!w.public_listed&&w.publish_on?'':' hidden'} style="justify-content:flex-start;gap:10px;margin-top:8px"><label class="k" for="bkrd">공개 날짜</label><input id="bkrd" type="date" min="${bkTomorrow()}" value="${esc(w.publish_on||'')}"></div></div></div>
   <div class="row" style="justify-content:flex-start;margin-top:16px"><button id="bks">저장</button><button class="ghost" id="bkx">닫기</button></div><p id="bkm" class="k" role="status" style="min-height:18px;margin:10px 0 0"></p>`}</div>`;
   if(BKTAB==='ct')openWork(w.id,$('#bkdet'));if(BKSCROLL){BKSCROLL=false;el.scrollIntoView({block:'start'})}}
 function bkConv(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{URL.revokeObjectURL(u);const W=520,H=780,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);c.toBlob(b=>b?ok({b,crop:Math.abs(im.width/im.height-2/3)>0.03}):no(new Error('이미지 변환에 실패했습니다.')),'image/jpeg',0.88)};
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('이미지를 읽을 수 없습니다.'))};im.src=u})}
+const bkTomorrow=()=>new Date(Date.now()+33*36e5).toISOString().slice(0,10); /* 한국 시간 내일 */
 async function saveBook(){const w=BK.find(x=>x.id===BKSEL);if(!w)return;const m=$('#bkm'),b=$('#bks'),say=(t,c)=>{m.className=c||'k';m.textContent=t};
-  const genre=$('#bkg').value||null,label=$('#bkl').value||null,rd=$('#bkd').value||null,url=$('#bku').value.trim()||null,pub=$('#bkp').checked;
+  const genre=$('#bkg').value||null,label=$('#bkl').value||null,rd=$('#bkd').value||null,url=$('#bku').value.trim()||null,pub=$('#bkp').checked,resv=$('#bkr').checked,on9=resv?$('#bkrd').value:null;
+  if(pub&&resv)return say('"홈페이지에 공개"와 "예약 공개" 중 하나만 체크해 주세요.','bad');
+  if(resv&&!(on9>=bkTomorrow()))return say('공개 날짜는 내일 이후로 골라 주세요. 오늘 바로 올리려면 "홈페이지에 공개"를 체크해 주세요.','bad');
   if(url&&!BKURL.test(url))return say('블로그 글 주소는 https://blog.naver.com/ 으로 시작해야 합니다.','bad');
-  if(pub){const miss=[!bkNames(w.id)&&'필명 연결',!genre&&'장르',!(BKCOVER||w.cover_path)&&'표지',!url&&'블로그 글 주소'].filter(Boolean);if(miss.length)return say('공개하려면 먼저 다음을 채워 주세요: '+miss.join(', '),'bad')}
+  if(pub||resv){const miss=[!bkNames(w.id)&&'필명 연결',!genre&&'장르',!(BKCOVER||w.cover_path)&&'표지',!url&&'블로그 글 주소'].filter(Boolean);if(miss.length)return say('공개하려면 먼저 다음을 채워 주세요: '+miss.join(', '),'bad')}
   b.disabled=true;say('저장 중…');let np=null;
   if(BKCOVER){let up;for(let n=0;n<3;n++){np='cover-'+bkRnd()+'.jpg';up=await SB.storage.from('covers').upload(np,BKCOVER,{contentType:'image/jpeg',cacheControl:'31536000'});if(!up.error||!/exist|duplicate/i.test(up.error.message))break} /* cover-무작위32자.jpg (v2.8.4부터. 예전 표지는 cover-연월일시분초.jpg 그대로) */
     if(up.error){np=null;b.disabled=false;return say('표지 업로드 실패: '+up.error.message,'bad')}}
-  const patch={genre,label,release_date:rd,blog_url:url,public_listed:pub,cover_path:np||w.cover_path};
+  const patch={genre,label,release_date:rd,blog_url:url,public_listed:pub,publish_on:on9,cover_path:np||w.cover_path};
   if(pub&&!w.public_listed)patch.sort_order=Math.max(0,...bkListed().map(x=>x.sort_order||0))+1;
   if(!pub)patch.sort_order=null;
   const{error}=await SB.from('works').update(patch).eq('id',w.id);
   if(error){if(np)await SB.storage.from('covers').remove([np]);b.disabled=false;return say('저장 실패: '+error.message,'bad')}
   if(np&&w.cover_path)await SB.storage.from('covers').remove([w.cover_path]);
   let oe=null;if(pub&&!w.public_listed){const on=bkListed().filter(x=>x.id!==w.id),key=bkD(rd)||'9999-12-31',i=on.findIndex(x=>bkD(x.release_date)<key),ids=on.map(x=>x.id);ids.splice(i<0?ids.length:i,0,w.id);oe=await bkSaveOrder(ids,{[String(w.id)]:patch.sort_order})} /* 새 공개 작품을 출간일 최신순 위치에 */
-  BKCOVER=null;await loadBooks();const m2=$('#bkm');if(m2){m2.className=oe?'bad':'ok';m2.textContent=oe?'저장했지만 홈페이지 순서는 바꾸지 못했습니다. "출간일 최신순 정렬"을 눌러 주세요. ('+oe.message+')':'저장했습니다.'}if(w.public_listed||pub)bkPublish()}
+  BKCOVER=null;await loadBooks();const m2=$('#bkm');if(m2){m2.className=oe?'bad':'ok';m2.textContent=on9?on9+' 오전 9시 공개로 예약했습니다.':oe?'저장했지만 홈페이지 순서는 바꾸지 못했습니다. "출간일 최신순 정렬"을 눌러 주세요. ('+oe.message+')':'저장했습니다.'}if(w.public_listed||pub)bkPublish()}
 async function moveBook(id,d){const on=bkListed(),i=on.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=on.length)return;[on[i],on[j]]=[on[j],on[i]];
   const rs=await Promise.all(on.map((w,k)=>SB.from('works').update({sort_order:k+1}).eq('id',w.id))),er=rs.find(r=>r.error);if(er)return alert(er.error.message);await loadBooks();bkPublish()}
 async function addBook(){const t=$('#bkat').value.trim(),a=$('#bkaa').value;if(!t)return alert('작품명을 입력해 주세요.');if(!a)return alert('필명을 선택해 주세요.');
@@ -125,5 +130,6 @@ $('#pg-books').onclick=async e=>{const b=e.target.closest('button');if(!b)return
   if(b.id==='bkcp')return $('#bkcx').click();
   if(b.id==='bkx'){BKSEL=null;BKCOVER=null;drawBookEdit();return}
   if(b.id==='bks')return saveBook();if(b.id==='bkab')return addBook();if(b.id==='bkrp')return bkPublish();if(b.id==='bkso')return bkSortDate()};
-$('#pg-books').onchange=async e=>{if(e.target.id!=='bkcx')return;const f=e.target.files[0];if(!f)return;const m=$('#bkm');
+$('#pg-books').onchange=async e=>{if(e.target.id==='bkr'){$('#bkrbox').hidden=!e.target.checked;return}
+  if(e.target.id!=='bkcx')return;const f=e.target.files[0];if(!f)return;const m=$('#bkm');
   try{const r=await bkConv(f);BKCOVER=r.b;$('#bkpvw').innerHTML=`<img src="${URL.createObjectURL(r.b)}" alt="표지 미리보기" style="width:100%;height:100%;object-fit:cover;display:block">`;m.className=r.crop?'bad':'k';m.textContent=r.crop?'표지 비율이 2:3이 아니라 가장자리가 잘렸습니다. 미리보기를 확인한 뒤 저장해 주세요.':'표지를 바꿨습니다. 저장하면 반영됩니다.'}catch(x){m.className='bad';m.textContent=x.message}e.target.value=''};

@@ -4,7 +4,7 @@
 let PEOPLE=[];
 const cpy=async(t,b)=>{await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent='복사됨';setTimeout(()=>b.textContent=o,1200)};
 const IS_B=false,B_MSG='',B_BLOCK=[];   /* v2.18.0 컷오버: 실행 차단 해제(시험판 때는 true) */
- async function call(body){if(B_BLOCK.includes(body.action)||body.send_email===true)return{error:B_MSG};const{data,error}=await SB.functions.invoke('admin-author',{body});
+ async function call(body){const{data,error}=await SB.functions.invoke('admin-author',{body});
   if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(e){dbg('서버 오류 본문 읽기',e)}return{error:m}}return{data}}
 let STAT={},PLOADED=false;
 async function loadPeople(){const[,p,pr]=await Promise.all([loadRefs(),SB.from('persons').select('id,name_masked,phone_masked,created_at').order('created_at',{ascending:false}),SB.from('profiles').select('person_id,must_change_password').eq('role','author')]);

@@ -36,6 +36,11 @@ li.ok .fic{background:var(--ok);border-color:var(--ok);color:#fff}li.warn .fic{b
 /* 작가 화면 월별 정산서(#mys 표, 클래스 mst) — 데스크톱은 표 그대로, 모바일은 정산월별 카드형(2026-11-18) */
 table.mst .mo-m{display:none}
 table.mst .acts{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#myy{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#mym{display:flex;justify-content:center;margin:14px 0 0}
+#myy[hidden],#mym[hidden]{display:none}
+#myy button.ghost[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+table.mst tr.yr td{font-size:13px;font-weight:700;color:var(--mute);text-align:left}
 @media(max-width:600px){
  table.vm.mst,table.vm.mst tbody,table.vm.mst tr,table.vm.mst td{display:block;width:100%}
  table.vm.mst thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -51,6 +56,8 @@ table.mst .acts{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-
  table.vm.mst td.pay::before{font-weight:400}
  table.vm.mst td.act{margin-top:16px}
  table.vm.mst .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+ table.vm.mst tr.yr{padding:22px 0 8px}
+ #mym button.ghost{width:100%}
  table.vm.mst td.act button.ghost{width:100%;height:44px!important;min-height:44px!important;margin:0;font-size:14px!important}
  table.vm.mst td[colspan]{padding:28px 0;text-align:left;line-height:1.6}
 }

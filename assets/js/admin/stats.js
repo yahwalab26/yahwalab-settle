@@ -7,7 +7,7 @@ let WR=[],DY=[],CT=[],LV='야화랩',SALES=[];const vis=l=>LV==='야화랩'||l==
 async function loadHome(ev){const m=$('#dm');monVal('#dm');const t=kst(),mon=iso(addD(t,-((t.getUTCDay()+6)%7)));
   const[w,d,y,sr,c]=await Promise.all([SB.rpc('admin_weekly',{p_weeks:8}),SB.rpc('admin_detail',{p_month:m.value+'-01'}),SB.rpc('admin_daily',{p_from:mon,p_to:iso(t)}),SB.rpc('admin_sales_rows',{p_month:m.value+'-01'}),SB.from('contracts').select('id,work_id,platform_code,author_rate,effective_from,effective_to,kind,note')]);
   const er=w.error||d.error||y.error;if(er){reportErr('현황 조회',er.message);return}
-  DD=d.data||[];WR=w.data||[];DY=y.data||[];SALES=sr.data||[];CT=c.data||[];drawWeekly();drawWeek();drawDetail();drawRenew();if(!(ev&&ev.type==='change'))loadYear();else drawYear();rgBoot()}
+  DD=d.data||[];WR=w.data||[];DY=y.data||[];CXC={};SALES=sr.data||[];CT=c.data||[];drawWeekly();drawWeek();drawDetail();drawRenew();if(!(ev&&ev.type==='change'))loadYear();else drawYear();rgBoot()}
 function drawWeekly(){const R=WR.filter(r=>vis(r.label)),W=[...new Set(R.map(r=>r.week_start))].sort(),by={};R.forEach(r=>{(by[r.week_start]??={})[r.label]=Number(r.net)});
   if(!W.length){$('#wk').innerHTML='<p class="k" style="margin:0">표시할 주간 데이터가 없습니다.</p>';return}
   const tot=w=>Object.values(by[w]).reduce((a,b)=>a+b,0),max=Math.max(...W.map(tot),1);
@@ -34,11 +34,20 @@ function drawDetail(){const base=DD.filter(r=>vis(r.label)),rows=base.filter(r=>
   $('#ppt').innerHTML=PT.map(x=>`<tr><td>${PL[x.k]}</td><td class="r">${x.q.toLocaleString('ko-KR')}</td><td class="r">${won(x.g)}</td><td class="r">${won(x.n)}</td></tr>`).join('');
   $('#pptf').innerHTML=`<tr><td><b>합계</b></td><td class="r"><b>${sum(PT,'q').toLocaleString('ko-KR')}</b></td><td class="r"><b>${won(sum(PT,'g'))}</b></td><td class="r"><b>${won(sum(PT,'n'))}</b></td></tr>`;
   const SR=SALES.filter(r=>vis(r.label)&&(DP==='all'||r.platform_code===DP));
-  {const k=$('#dm').value+'|'+DP+'|'+LV;if(k!==DTK){DTK=k;DTN=10}}SRL=SR;dtDraw();
+  {const k=$('#dm').value+'|'+DP+'|'+LV;if(k!==DTK){DTK=k;DTN=10}}SRL=SR;dtDraw();cxDraw();
   $('#dtf').innerHTML=SR.length?`<tr><td colspan="3"><b>합계</b></td><td class="r"><b>${sum(SR,'quantity')}</b></td><td class="r"><b>${won(sum(SR,'gross'))}</b></td><td class="r"><b>${won(sum(SR,'net'))}</b></td><td class="r"><b>${won(sum(SR,'author_amt'))}</b></td></tr>`:'';
   const miss=sum(rows,'missing');$('#dn').textContent=miss?`정산율이 설정되지 않아 금액이 계산되지 않은 ${miss}건이 있습니다. (교보문고는 정산율 설정 필요)`:'';
   const W={};base.forEach(r=>{const o=W[r.work_id]??={t:r.title,l:r.label,q:0,n:0};o.q+=Number(r.quantity);o.n+=Number(r.net)});
   $('#wl').innerHTML=Object.entries(W).sort((a,b)=>b[1].n-a[1].n).map(([id,o])=>`<tr><td><button class="lnk" data-w="${id}">${esc(o.t)}</button></td><td class="hm">${o.l}</td><td class="r">${o.q}</td><td class="r">${won(o.n)}</td><td class="r hm">${rateTxt(id)}</td><td class="hm">${renewTxt(id)}</td></tr>`).join('')||'<tr><td colspan="6" class="k em">이 달의 데이터가 없습니다.</td></tr>'}
+/* 취소 내역(리디만): 판매 상세는 취소를 뺀 값이라, 업로드 원본 행(raw)의 판매권·취소권·취소액을 관리자에게 따로 보여 줌. 읽기 전용 */
+let CXC={};
+async function cxFetch(m){const all=[];for(let f=0;;f+=1000){const{data,error}=await SB.from('sales_lines').select('sale_date,work_id,quantity,raw').eq('platform_code','ridi').eq('sale_month',m+'-01').order('sale_date',{ascending:false}).order('id').range(f,f+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
+  const n=v=>Number(String(v??'').replace(/,/g,''))||0;return all.map(r=>({d:r.sale_date,w:r.work_id,t:r.raw?.['제목']||'',s:n(r.raw?.['판매권']),c:n(r.raw?.['취소권']),a:n(r.raw?.['취소액']),q:r.quantity})).filter(r=>r.c||r.a)}
+async function cxDraw(){let el=document.getElementById('cx');if(!el){const w=$('#dt').closest('.tw');if(!w)return;el=document.createElement('div');el.id='cx';w.after(el)}
+  if(DP!=='all'&&DP!=='ridi'){el.innerHTML='';return}const m=$('#dm').value,key=m+'|'+DP+'|'+LV,head='<p style="margin:18px 0 8px"><b>취소 내역 (리디북스)</b></p>',msg=t=>head+'<p class="k" style="margin:0">'+t+'</p>';el.dataset.k=key;el.innerHTML=msg('불러오는 중…');
+  try{const got=await(CXC[m]||(CXC[m]=cxFetch(m)));if(el.dataset.k!==key)return;const ids=new Set(DD.filter(r=>vis(r.label)).map(r=>r.work_id)),R=LV==='야화랩'?got:got.filter(r=>ids.has(r.w));
+    el.innerHTML=R.length?head+`<div class="tw"><table><thead><tr><th class="cc">판매일</th><th>작품명</th><th class="r">판매</th><th class="r">취소</th><th class="r">취소액</th><th class="r">합계 수량</th></tr></thead><tbody>${R.map(r=>`<tr><td class="cc">${r.d}</td><td>${esc(r.t)}</td><td class="r">${r.s}</td><td class="r">${Math.abs(r.c)}</td><td class="r">${won(-Math.abs(r.a))}</td><td class="r">${r.q}</td></tr>`).join('')}</tbody></table></div>`:msg('이 달의 취소 내역이 없습니다.')}
+  catch(e){delete CXC[m];dbg('cx',e);if(el.dataset.k===key)el.innerHTML=msg('취소 내역을 불러오지 못했습니다. 월을 다시 선택해 주세요.')}}
 /* 월별 정산액: '최근 12개월' 또는 연도(1~12월). 월별 집계 함수가 없어 admin_detail을 월마다 불러 합산(이번 달 이후는 조회 안 함). 월 선택을 바꿀 때는 다시 불러오지 않음 */
 let YR=[],YMODE='',YRT=0;const YEAR0=2025;
 async function loadYear(mode){const el=$('#yr'),t=kst(),cy=t.getUTCFullYear(),pad=n=>String(n).padStart(2,'0'),now=cy+'-'+pad(t.getUTCMonth()+1);

@@ -100,7 +100,7 @@ html,body{height:auto}
 <div class="field" data-for="intro seoji proof promo2"><span>레이블</span><div class="seg2" id="lblseg" role="group" aria-label="레이블"></div></div>
 <label class="field" data-for="reject accept proof contract intro seoji promo2" data-sec2><span>작품명</span><input id="title" autocomplete="off"></label>
 <label class="field" data-for="accept"><span>작품 호평 코멘트 <i>(선택)</i></span><textarea id="comment"></textarea></label>
-<label class="field" data-for="accept"><span>작가 비율 <i>(%, 숫자만)</i></span><input id="rate" inputmode="decimal" autocomplete="off" value="80"></label>
+<label class="field" data-for="accept"><span>작가 비율 <i>(%, 숫자만)</i></span><input id="rate" inputmode="decimal" autocomplete="off" value="75"></label>
 <label class="field" data-for="accept"><span>1차 출간 플랫폼</span><input id="plat" autocomplete="off" value="리디북스"></label>
 <label class="field" data-for="proof"><span>교정 차수 <i>(숫자만, 비우면 생략)</i></span><input id="round" inputmode="numeric" autocomplete="off" placeholder="예: 1"></label>
 <label class="field" data-for="proof"><span>간단한 리뷰 <i>(선택)</i></span><textarea id="review"></textarea></label>
@@ -191,7 +191,7 @@ function build(){
     var l2=title?"먼저 <"+title+">"+josa(title,"을","를")+" 투고해 주셔서 감사드립니다.":"먼저 원고를 투고해 주셔서 감사드립니다.";
     var cm=$("#comment").value.trim();
     var bar="────────────────────────",rt=need($("#rate").value.replace(/[^\d.]/g,""),"작가 비율"),pl=need($("#plat").value.trim(),"1차 출간 플랫폼");
-    b=greet+"\n야화랩 편집부입니다.\n\n"+l2+"\n\n"+(cm?cm+"\n\n":"")+"편집부 검토 결과, 작가님의 작품을 야화랩에서 전자책으로 출간하고 싶어 계약을 제안드립니다.\n아래에 주요 계약 조건을 안내드립니다.\n\n"+bar+"\n-계약 형태: 전자책 계약\n-계약 비율: "+rt+"%\n-표지 디자인: 내부 제작\n-1차 출간 플랫폼: "+pl+"\n"+bar+"\n\n회신해 주시면 가계약서를 전달드리겠습니다.\n또한 계약과 관련해 궁금하신 점이 있으시면 편하게 문의해 주세요.\n\n작가님과 좋은 인연을 이어 갈 수 있기를 기대합니다.\n감사합니다.\n\n야화랩 편집부 드림";
+    b=greet+"\n야화랩 편집부입니다.\n\n"+l2+"\n\n"+(cm?cm+"\n\n":"")+"편집부 검토 결과, 작가님의 작품을 야화랩에서 전자책으로 출간하고 싶어 계약을 제안드립니다.\n아래에 주요 계약 조건을 안내드립니다.\n\n"+bar+"\n-계약 형태: 전자책 계약\n-계약 비율: "+rt+"%\n-표지 디자인: 내부 자체 제작\n-1차 출간 플랫폼: "+pl+"\n"+bar+"\n\n회신해 주시면 가계약서를 전달드리겠습니다.\n또한 계약과 관련해 궁금하신 점이 있으시면 편하게 문의해 주세요.\n\n작가님과 좋은 인연을 이어 갈 수 있기를 기대합니다.\n감사합니다.\n\n야화랩 편집부 드림";
   }else if(cur==="contract"){
     var TK={"작품명":title,"프로모션 접수 시기":$("#promo").value.trim(),"출간 목표 월":$("#release").value.trim()};
     var sub=function(x){return x.replace(TOKRE,function(_,k){return need(TK[k],k)})};

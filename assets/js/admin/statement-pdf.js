@@ -11,7 +11,7 @@ function mailSt(pid){const p=buildSt().find(x=>x.id===pid),x=SS[pid],m=monVal('#
 function confirmSt(ids){const L=buildSt().filter(p=>ids.includes(p.id)),m=monVal('#sm')+'-01',bad=L.filter(p=>p.nr);
   if(!L.length)return alert('확정할 정산서가 없습니다.');
   const ck=crossCheck(L,Number($('#sx').value||0));if(ck.length)return alert('금액 검증에서 서로 맞지 않는 값이 있어 확정할 수 없습니다. 아래 내용을 개발 담당에게 알려 주세요.\n'+ck.slice(0,8).join('\n'));
-  if(bad.length)return alert(`계약 비율이 설정되지 않은 판매가 있어 확정할 수 없습니다.\\n${bad.map(p=>[...p.pens][0]+' ('+p.nr+'건)').join(', ')}\\n작품 상세에서 계약 비율을 먼저 입력하세요.`);
+  if(bad.length)return alert(`정산율을 알 수 없는 판매가 있어 확정할 수 없습니다.\\n${bad.map(p=>[...p.pens][0]+' ('+p.nr+'건)').join(', ')}\\n계약 비율이 비어 있으면 작품 상세에서 입력하고, 교보문고 판매 채널이 B2C·B2BC가 아니면 비율을 확인해 개발 담당에게 알려 주세요.`);
   if(CARRY.err)return alert('이월 정보를 불러오지 못해 확정할 수 없습니다. 정산 화면을 새로 열어 다시 시도해 주세요. ('+CARRY.err+')');
   if(CARRY.gap)return alert(CARRY.gap+' 정산이 없는 달이 있어 이월 공제를 계산할 수 없습니다. 이전 달부터 순서대로 확정해 주세요.');
   const dr=L.filter(p=>CARRY.draft[p.id]);if(dr.length)return alert('이전 달 정산이 미확정(확정 취소) 상태인 작가가 있어 확정할 수 없습니다. 이전 달을 먼저 다시 확정해 주세요. / '+dr.map(p=>[...p.pens][0]+' ('+CARRY.draft[p.id]+')').join(', '));
@@ -27,7 +27,7 @@ function stRows(p){const m=monVal('#sm');let n=0;const det=[];
 const mkSnap=p=>({month:monVal('#sm'),tax_rate:Number($('#sx').value||0),tax_rule:Math.abs(Number($('#sx').value||0)-3.3)<1e-9?(LOCAL_MIN>0?'A2':'A'):'',pens:[...p.pens],totals:{gross:p.gross,net:p.net,A:p.A,ded:p.ded,tax:p.tax,pay:p.pay,cin:p.cin||0,cout:p.cout||0},
   works:p.W.map(w=>({t:w.t,gross:w.gross,net:w.net,a:w.a,ded:w.ded,rate:w.rate,pen:[...(w.pn||[])]})),detail:stRows(p),nr:p.nr});
 function openStatement(pid){const p=buildSt().find(x=>x.id===pid);if(!p)return;const S=mkSnap(p),[Y,M]=S.month.split('-'),T=S.totals;
-  openLay(stHtml(S)+(p.nr?`<p class="bad" style="font-size:13px">계약 비율이 설정되지 않은 판매 ${p.nr}건은 작가 정산액이 0원으로 계산되었습니다. 작품 상세에서 계약 비율을 입력하세요.</p>`:'')+`<div class="row noprint" style="justify-content:flex-end;margin-top:14px"><button class="ghost" id="sxl">엑셀로 저장</button><button class="ghost" id="spr">인쇄 / PDF</button></div>`);
+  openLay(stHtml(S)+(p.nr?`<p class="bad" style="font-size:13px">정산율을 알 수 없는 판매 ${p.nr}건은 작가 정산액이 0원으로 계산되었습니다. 계약 비율 또는 교보문고 판매 채널(B2C·B2BC 외)을 확인하세요.</p>`:'')+`<div class="row noprint" style="justify-content:flex-end;margin-top:14px"><button class="ghost" id="sxl">엑셀로 저장</button><button class="ghost" id="spr">인쇄 / PDF</button></div>`);
   $('#spr').onclick=()=>printSt(S);
   needXLSX().catch(()=>{});$('#sxl').onclick=async()=>{const a=[[`${Y}년 ${+M}월 정산서`],['작가명',S.pens.join(' · ')],['판매보고 기준',S.month+'-01 ~ '+S.month+'-'+String(new Date(Date.UTC(+Y,+M,0)).getUTCDate()).padStart(2,'0')],['총 정산액',T.net],['출판사 공제액',T.ded],['작가 정산액',T.A],['원천징수율',S.tax_rate/100],['원천징수액',T.tax],['실 지급액',T.pay],[],['작품별 정산'],['번호','작품명','판매금액','총 정산액','작가 비율','공제 비율','작가 정산액','출판사 공제액'],
     ...S.works.map((w,i)=>[i+1,w.t,w.gross,w.net,w.rate,1-w.rate,w.a,w.ded]),['','합계',T.gross,T.net,'','',T.A,T.ded],[],['판매 상세'],['번호','제목','1차 출간일','판매처','판매수량','정가','판매금액','정산액'],...ordDet(S.detail),[],['상세 합계','','','','','',T.gross,T.net]];

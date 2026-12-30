@@ -36,7 +36,7 @@ function drawDetail(){const base=DD.filter(r=>vis(r.label)),rows=base.filter(r=>
   const SR=SALES.filter(r=>vis(r.label)&&(DP==='all'||r.platform_code===DP));
   {const k=$('#dm').value+'|'+DP+'|'+LV;if(k!==DTK){DTK=k;DTN=10}}SRL=SR;dtDraw();cxDraw();
   $('#dtf').innerHTML=SR.length?`<tr><td colspan="3"><b>합계</b></td><td class="r"><b>${sum(SR,'quantity')}</b></td><td class="r"><b>${won(sum(SR,'gross'))}</b></td><td class="r"><b>${won(sum(SR,'net'))}</b></td><td class="r"><b>${won(sum(SR,'author_amt'))}</b></td></tr>`:'';
-  const miss=sum(rows,'missing');$('#dn').textContent=miss?`정산율이 설정되지 않아 금액이 계산되지 않은 ${miss}건이 있습니다. (교보문고는 정산액이 있는 파일로 다시 올려 주세요)`:'';
+  const miss=sum(rows,'missing');$('#dn').textContent=miss?`정산율이 설정되지 않아 금액이 계산되지 않은 ${miss}건이 있습니다. (교보문고는 판매 채널이 B2C·B2BC인지 확인해 주세요)`:'';
   const W={};base.forEach(r=>{const o=W[r.work_id]??={t:r.title,l:r.label,q:0,n:0};o.q+=Number(r.quantity);o.n+=Number(r.net)});
   $('#wl').innerHTML=Object.entries(W).sort((a,b)=>b[1].n-a[1].n).map(([id,o])=>`<tr><td><button class="lnk" data-w="${id}">${esc(o.t)}</button></td><td class="hm">${o.l}</td><td class="r">${o.q}</td><td class="r">${won(o.n)}</td><td class="r hm">${rateTxt(id)}</td><td class="hm">${renewTxt(id)}</td></tr>`).join('')||'<tr><td colspan="6" class="k em">이 달의 데이터가 없습니다.</td></tr>'}
 /* 취소 내역(리디만): 판매 상세는 취소를 뺀 값이라, 업로드 원본 행(raw)의 판매권·취소권·취소액을 관리자에게 따로 보여 줌. 읽기 전용 */

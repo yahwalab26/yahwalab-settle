@@ -60,7 +60,7 @@ function bcCard(){if(!S.needDate)return '';const b=S.bc;
 const inRange=()=>S.lines.every(l=>S.p==='kyobo'?(l.sale_month>=S.ps.slice(0,7)+'-01'&&l.sale_month<=S.pe.slice(0,7)+'-01'):(l.sale_date>=S.ps&&l.sale_date<=S.pe));
 
 function render(){
-  const s=S,U=unmatched(),gross=s.lines.reduce((a,l)=>a+l.gross_amount,0),net=s.p==='kyobo'?null:s.lines.reduce((a,l)=>a+l.net_amount,0);
+  const s=S,U=unmatched(),gross=s.lines.reduce((a,l)=>a+l.gross_amount,0),net=s.lines.some(l=>l.net_amount==null)?null:s.lines.reduce((a,l)=>a+l.net_amount,0);
   const by={};s.lines.forEach(l=>{const k=l.isbn;by[k]??={t:l.title,a:l.author,q:0,g:0};by[k].q+=l.quantity;by[k].g+=l.gross_amount});
   const base=!s.errs.length&&!Object.keys(U).length&&s.lines.length&&s.p,W=base?warnList():[],sg=JSON.stringify(W);if(s.wsig!==sg){s.wsig=sg;s.wok=false}   // 경고 내용이 바뀌면 확인을 다시 받는다
   const ok=base&&(!W.length||s.wok);
@@ -69,7 +69,7 @@ function render(){
     <div class="tw"><table style="margin-top:12px"><thead><tr><th>작품</th><th>작가</th><th class="r">수량</th><th class="r">판매금액</th></tr></thead><tbody>
     ${Object.entries(by).map(([k,v])=>`<tr><td>${esc(ISBN[k]?(WORKS.find(w=>w.id===ISBN[k])||{}).title:v.t)} ${ISBN[k]?'':'<span class="bad">· 미등록</span>'}</td><td>${authCell(k,v.a)}</td><td class="r">${v.q}</td><td class="r">${won(v.g)}</td></tr>`).join('')}
     <tr><td><b>합계 ${s.lines.length}행</b></td><td></td><td></td><td class="r"><b>${won(gross)}</b></td></tr></tbody></table></div>
-    <p class="k" style="margin:10px 0 0">${net==null?'교보문고는 정산액이 파일에 없어 정산율로 계산됩니다.':`CP 정산액 합계 ${won(net)}`}</p></div>
+    <p class="k" style="margin:10px 0 0">${net==null?'이 파일에는 정산액이 없어 정산율로 계산됩니다.':`CP 정산액 합계 ${won(net)}`}</p></div>
   ${s.errs.length?`<div class="card bad"><b>오류 ${s.errs.length}건 — 수정 후 다시 올려주세요</b><br>${s.errs.slice(0,8).map(esc).join('<br>')}${s.errs.length>8?'<br>…':''}</div>`:''}
   ${Object.keys(U).length?`<div class="card"><b>미등록 작품 ${Object.keys(U).length}건</b><p class="k" style="margin:4px 0 12px">ISBN으로 작품을 연결해야 업로드할 수 있습니다. 한 번 연결하면 이후 파일에서는 자동 인식됩니다.</p>
     ${Object.entries(U).map(([i,t])=>`<div class="row" style="margin-bottom:8px"><span style="flex:1 1 200px;min-width:0;overflow-wrap:anywhere">${esc(t)}<br><span class="k">${i.startsWith('t:')?'제목으로 매칭':i}</span></span>

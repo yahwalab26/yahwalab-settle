@@ -141,3 +141,10 @@ table.rt.dly .u{display:none}
 .wkt th.r,.wkt td.r{white-space:nowrap}
 .wkt td,.wkt th{vertical-align:top}
 .wkt th:first-child{white-space:nowrap}
+
+/* 작가 공지 줄 + 공지 팝업 */
+#author #nt27:not([hidden]){display:flex!important;width:100%;height:auto!important;min-height:0!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap;gap:8px;margin:0;padding:14px 0!important;background:none!important;border:0!important;border-bottom:1px solid var(--ink)!important;border-radius:0!important;color:#111!important;line-height:1.5!important;cursor:pointer}
+#nt27 .ntl{display:inline-block;padding:.5em;border-radius:4px;background:#111;color:#fff;font-size:12px;font-weight:700;line-height:1}
+#nt27 .ntt{color:#111;word-break:keep-all}
+.ntb{font-size:14.5px;line-height:1.75}.ntb h4{margin:18px 0 4px}.ntb ul{margin:0;padding-left:18px}.ntb li{word-break:keep-all}
+table.mst .mo-p{display:block;margin-top:2px;font-size:12px;font-weight:400;letter-spacing:0;color:var(--mute)}

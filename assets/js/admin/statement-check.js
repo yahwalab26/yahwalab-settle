@@ -1,7 +1,7 @@
 /* admin/statement-check.js — 정산 금액 교차검증(관리자 전용). 화면 금액은 바꾸지 않고, 어긋나면 확정·메일 발송을 막는다.
    index.html 또는 core/loader.js의 순서대로 로드(앞 파일의 변수·함수를 뒤 파일이 전역으로 씀). 순서를 바꾸면 깨질 수 있음
    기준 구현·시험: 스킬 scripts/settle_math.js (taxIndep 는 core/statement-calc.js taxOf 와 별도로 BigInt 로 다시 쓴 식. LOCAL_MIN 정책 상수는 공유) */
-const taxIndep=(A,r)=>{if(A>0&&Math.abs(r-3.3)<1e-9){const i=(BigInt(A)*3n/1000n)*10n,l=(i/100n)*10n;return Number(i+(Number(l)<LOCAL_MIN?0n:l))}return Math.floor(A*r/100)},
+const taxIndep=(A,r)=>{if(A>0&&isStd(r)){const i=(BigInt(A)*BigInt(Math.round(r/1.1))/1000n)*10n,l=(i/100n)*10n;return Number(i+(Number(l)<LOCAL_MIN?0n:l))}return Math.floor(A*r/100)},
 /* 이월 공제 독립 계산(BigInt): A−이월 > 0 이면 그 금액에 원천징수, 아니면 지급 0·부족분 이월 */
 carryIndep=(A,ci,r)=>{const b=BigInt(A)-BigInt(ci);if(b<=0n)return{tax:0,pay:0,cout:Number(-b)};const t=taxIndep(Number(b),r);return{tax:t,pay:Number(b)-t,cout:0}},
 crossCheck=(L,rate)=>{const bad=[],ok=Number.isSafeInteger;

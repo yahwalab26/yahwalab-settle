@@ -5,8 +5,7 @@ let ST=[];
 let SS={};
 /* 25일 자동 발송 스위치(app_settings.auto_mail_enabled). 꺼짐이 기본값 */
 const autoTxt=()=>{$('#ams').textContent=$('#amc').checked?'켜짐 — 매월 25일(주말·공휴일이면 직전 영업일) 확정된 정산서 중 미발송 건을 보냅니다.':'꺼짐 — 자동 발송하지 않습니다.'};
-async function loadTaxRate(){if(!$('#sxw').hidden)return;const v=await fetchTaxRate();if(v===undefined||v===Number($('#sx').value))return;$('#sx').value=v;$('#sxv').textContent=v+'%';if(ST.length)drawSettle()}
-async function saveTaxRate(v){const r=await SB.from('app_settings').upsert({key:'withholding_rate',value:v,updated_at:new Date().toISOString()});if(r.error)alert('원천징수율 저장에 실패했습니다. 이 화면에서만 적용되고 작가 화면에는 반영되지 않습니다. ('+r.error.message+')')}
+function loadTaxRate(){const v=rateFor(monVal('#sm'));$('#sx').value=v;$('#sxv').textContent=v+'% ('+payLabel(monVal('#sm'))+'분)'}
 async function loadAuto(){const c=$('#amc'),{data,error}=await SB.from('app_settings').select('value').eq('key','auto_mail_enabled').maybeSingle();
   if(error||!data){c.disabled=true;$('#ams').textContent=error?'설정을 불러오지 못했습니다: '+error.message:'설정 항목이 없습니다.';return}
   c.checked=data.value===true;c.disabled=false;autoTxt()}
@@ -55,8 +54,6 @@ function drawSettle(){const L=buildSt();
     return `<tr><td><button class="lnk" data-sp="${p.id}">${esc([...p.pens].join(' · '))}</button>${p.nr?`<br><span class="bad" style="font-size:12px">정산율 확인 필요 ${p.nr}건</span>`:''}${crossCheck([p],Number($('#sx').value||0)).length?'<br><span class="bad" style="font-size:12px">금액 검증 불일치 — 확정할 수 없습니다</span>':''}${p.cin>0||p.cout>0?`<br><span class="k" style="font-size:12px">이월 공제${p.cin>0?' · 전월 이월 '+won1(p.cin)+' 차감':''}${p.cout>0?' · 다음 달로 이월 '+won1(p.cout):''}</span>`:''}</td><td class="r">${won1(p.net)}</td><td class="r">${won1(p.A)}</td><td class="r hm">${won1(p.tax)}</td><td class="r"><b>${won1(p.pay)}</b></td><td class="r hm">${won1(p.ded)}</td><td class="cc">${stt}<br><button class="ghost" data-sc="${p.id}">${ok?'재확정':'확정'}</button>${ok?`<button class="ghost" data-su="${p.id}">취소</button><button class="ghost" data-sm="${p.id}">${sent?'메일 재발송':'메일 발송'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="k em">이 달에 정산할 판매 내역이 없습니다.</td></tr>';
   $('#slf').innerHTML=L.length?`<tr><td><b>합계 (${L.length}명)</b></td><td class="r"><b>${won1(sum(L,'net'))}</b></td><td class="r"><b>${won1(sum(L,'A'))}</b></td><td class="r hm"><b>${won1(sum(L,'tax'))}</b></td><td class="r"><b>${won1(sum(L,'pay'))}</b></td><td class="r hm"><b>${won1(sum(L,'ded'))}</b></td><td></td></tr>`:'';fillAmp(L)}
 $('#sm').onchange=loadSettle;
-$('#sx').oninput=()=>{if(ST.length)drawSettle()};
-$('#sxe').onclick=()=>{const on=$('#sxw').hidden;$('#sxw').hidden=!on;$('#sxv').hidden=on;$('#sxe').textContent=on?'적용':'수정';if(!on){const v=Number($('#sx').value);if(!(v>=0&&v<=100)){$('#sx').value='3.3'}$('#sxv').textContent=Number($('#sx').value)+'%';drawSettle();saveTaxRate(Number($('#sx').value))}};
 $('#sl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sp)openStatement(b.dataset.sp);if(b.dataset.sc)confirmSt([b.dataset.sc]);if(b.dataset.su)unconfirmSt(b.dataset.su);if(b.dataset.sm)mailSt(b.dataset.sm)};
 $('#sca').onclick=()=>confirmSt(buildSt().map(p=>p.id));
 /* ---------- 플래너용 복사: 플랫폼별 총 정산액·출판사 공제(=총 정산액 − 작가 정산액)를 플래너 '한 번에 붙여넣기' 형식으로 복사. 읽기 전용(DB 변경 없음) ---------- */

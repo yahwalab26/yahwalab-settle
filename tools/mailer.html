@@ -320,6 +320,8 @@ PRE_LABEL.forEach(function(lb,i){
 setMgr();
 render();
 </script>
+<script src="/libs/supabase-2.49.4.js"></script>
+<script src="/tools/mailer-db.js?v=2.43.0"></script>
 <script>
 /* 관리자 사이트 안(iframe)에서 쓰일 때: 헤더 숨김·밝은 화면 고정, 작업 중임을 알려 자동 로그아웃이 작업 도중에 걸리지 않게 함 */
 (function(){if(window.parent===window)return;

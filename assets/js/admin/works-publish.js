@@ -55,7 +55,7 @@ function drawBookEdit(){const el=$('#bke'),w=BK.find(x=>x.id===BKSEL);if(!el)ret
   <div class="row" role="tablist" style="justify-content:flex-start;gap:6px;margin:0 0 14px">${[['info','기본 정보'],['ct','계약·판매']].map(([k,n])=>`<button class="${BKTAB===k?'':'ghost'}" role="tab" aria-selected="${BKTAB===k}" data-bkt="${k}" style="min-height:34px;padding:0 14px">${n}</button>`).join('')}</div>
   ${BKTAB==='ct'?'<div id="bkdet"></div><div class="row" style="justify-content:flex-start;margin-top:16px"><button class="ghost" id="bkx">닫기</button></div>':`
   <div class="row" style="align-items:flex-start;justify-content:flex-start;gap:18px"><div style="flex:0 0 130px"><div id="bkpvw" style="width:130px;aspect-ratio:2/3;background:#f2f2f2;border:1px solid var(--line);overflow:hidden">${cv?`<img src="${cv}" alt="표지 미리보기" style="width:100%;height:100%;object-fit:cover;display:block">`:'<div class="k" style="padding:60px 8px;text-align:center">표지 없음</div>'}</div><button class="ghost" id="bkcp" style="margin-top:8px;width:130px">표지 선택</button><input type="file" id="bkcx" accept="image/jpeg,image/png,image/webp" hidden></div>
-  <div style="flex:1 1 240px;min-width:0"><div class="row" style="justify-content:flex-start;gap:10px"><label class="k" for="bkg">장르</label><select id="bkg" style="width:auto"><option value="">미지정</option>${BKG.map(g=>opt(g,w.genre)).join('')}</select><label class="k" for="bkl">레이블</label><select id="bkl" style="width:auto"><option value="">미지정</option>${['트루비','야화랩'].map(g=>opt(g,w.label)).join('')}</select></div>
+  <div style="flex:1 1 240px;min-width:0"><div style="margin-bottom:10px"><label class="k" for="bkt">작품명</label><input id="bkt" type="text" value="${esc(w.title)}" maxlength="200" autocomplete="off" style="width:100%"></div><div class="row" style="justify-content:flex-start;gap:10px"><label class="k" for="bkg">장르</label><select id="bkg" style="width:auto"><option value="">미지정</option>${BKG.map(g=>opt(g,w.genre)).join('')}</select><label class="k" for="bkl">레이블</label><select id="bkl" style="width:auto"><option value="">미지정</option>${['트루비','야화랩'].map(g=>opt(g,w.label)).join('')}</select></div>
   <div class="row" style="justify-content:flex-start;gap:10px;margin-top:10px"><label class="k" for="bkd">출간일</label><input id="bkd" type="date" value="${esc(w.release_date||'')}"></div>
   <div style="margin-top:10px"><label class="k" for="bku">블로그 글 주소</label><input id="bku" type="text" inputmode="url" placeholder="https://blog.naver.com/yahwalab/…" value="${esc(w.blog_url||'')}" maxlength="300"></div>
   <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px"><input type="checkbox" id="bkp" ${w.public_listed?'checked':''} style="width:18px;height:18px"> 홈페이지에 공개</label>
@@ -69,6 +69,9 @@ function bkConv(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(f
 const bkTomorrow=()=>new Date(Date.now()+33*36e5).toISOString().slice(0,10); /* 한국 시간 내일 */
 async function saveBook(){const w=BK.find(x=>x.id===BKSEL);if(!w)return;const m=$('#bkm'),b=$('#bks'),say=(t,c)=>{m.className=c||'k';m.textContent=t};
   const genre=$('#bkg').value||null,label=$('#bkl').value||null,rd=$('#bkd').value||null,url=$('#bku').value.trim()||null,pub=$('#bkp').checked,resv=$('#bkr').checked,on9=resv?$('#bkrd').value:null;
+  const title=$('#bkt').value.trim(),renamed=title!==w.title;
+  if(!title)return say('작품명을 입력해 주세요.','bad');
+  if(renamed&&BK.some(x=>x.id!==w.id&&(x.title||'').trim()===title))return say('같은 작품명이 이미 있습니다.','bad');
   if(pub&&resv)return say('"홈페이지에 공개"와 "예약 공개" 중 하나만 체크해 주세요.','bad');
   if(resv&&!(on9>=bkTomorrow()))return say('공개 날짜는 내일 이후로 골라 주세요. 오늘 바로 올리려면 "홈페이지에 공개"를 체크해 주세요.','bad');
   if(url&&!BKURL.test(url))return say('블로그 글 주소는 https://blog.naver.com/ 으로 시작해야 합니다.','bad');
@@ -77,13 +80,14 @@ async function saveBook(){const w=BK.find(x=>x.id===BKSEL);if(!w)return;const m=
   if(BKCOVER){let up;for(let n=0;n<3;n++){np='cover-'+bkRnd()+'.jpg';up=await SB.storage.from('covers').upload(np,BKCOVER,{contentType:'image/jpeg',cacheControl:'31536000'});if(!up.error||!/exist|duplicate/i.test(up.error.message))break} /* cover-무작위32자.jpg (v2.8.4부터. 예전 표지는 cover-연월일시분초.jpg 그대로) */
     if(up.error){np=null;b.disabled=false;return say('표지 업로드 실패: '+up.error.message,'bad')}}
   const patch={genre,label,release_date:rd,blog_url:url,public_listed:pub,publish_on:on9,cover_path:np||w.cover_path};
+  if(renamed)patch.title=title;
   if(pub&&!w.public_listed)patch.sort_order=Math.max(0,...bkListed().map(x=>x.sort_order||0))+1;
   if(!pub)patch.sort_order=null;
   const{error}=await SB.from('works').update(patch).eq('id',w.id);
   if(error){if(np)await SB.storage.from('covers').remove([np]);b.disabled=false;return say('저장 실패: '+error.message,'bad')}
   if(np&&w.cover_path)await SB.storage.from('covers').remove([w.cover_path]);
   let oe=null;if(pub&&!w.public_listed){const on=bkListed().filter(x=>x.id!==w.id),key=bkD(rd)||'9999-12-31',i=on.findIndex(x=>bkD(x.release_date)<key),ids=on.map(x=>x.id);ids.splice(i<0?ids.length:i,0,w.id);oe=await bkSaveOrder(ids,{[String(w.id)]:patch.sort_order})} /* 새 공개 작품을 출간일 최신순 위치에 */
-  BKCOVER=null;await loadBooks();const m2=$('#bkm');if(m2){m2.className=oe?'bad':'ok';m2.textContent=on9?on9+' 오전 9시 공개로 예약했습니다.':oe?'저장했지만 홈페이지 순서는 바꾸지 못했습니다. "출간일 최신순 정렬"을 눌러 주세요. ('+oe.message+')':'저장했습니다.'}if(w.public_listed||pub)bkPublish()}
+  BKCOVER=null;await loadBooks();if(renamed)loadHome();const m2=$('#bkm');if(m2){m2.className=oe?'bad':'ok';m2.textContent=on9?on9+' 오전 9시 공개로 예약했습니다.':oe?'저장했지만 홈페이지 순서는 바꾸지 못했습니다. "출간일 최신순 정렬"을 눌러 주세요. ('+oe.message+')':'저장했습니다.'}if(w.public_listed||pub)bkPublish()}
 async function moveBook(id,d){const on=bkListed(),i=on.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=on.length)return;[on[i],on[j]]=[on[j],on[i]];
   const rs=await Promise.all(on.map((w,k)=>SB.from('works').update({sort_order:k+1}).eq('id',w.id))),er=rs.find(r=>r.error);if(er)return alert(er.error.message);await loadBooks();bkPublish()}
 async function addBook(){const t=$('#bkat').value.trim(),a=$('#bkaa').value;if(!t)return alert('작품명을 입력해 주세요.');if(!a)return alert('필명을 선택해 주세요.');

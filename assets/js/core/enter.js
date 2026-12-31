@@ -14,7 +14,7 @@ function enterFail(again){stopIdle();if(!$('#enterr')){view('login');$('#le').te
 async function enter(u,again){ME=u;const pr=await getProfile(u.id);if(!pr.ok)return enterFail(again);const data=pr.data;
   if(data?.must_change_password)return askPw(true);
   if(data?.role==='author'&&stale()){await SB.auth.signOut();view('login');$('#le').textContent='1시간 이상 사용이 없어 자동 로그아웃되었습니다. 다시 로그인해 주세요.';return}
-  if(data?.role==='author'){if(!await needBundle('author'))return;$('#awho').textContent=u.email;view('author');drawSchedule();loadRates();loadStats();initSearch();loadMyStatements();startIdle();logLogin();return}
+  if(data?.role==='author'){if(!await needBundle('author'))return;$('#awho').textContent=u.email;view('author');drawSchedule();loadRates();loadStats();initSearch();loadMyStatements();showNotice(u);startIdle();logLogin();return}
   stopIdle();
   if(data?.role!=='admin')return view('denied');
   if(!await needBundle('admin'))return;

@@ -105,6 +105,8 @@ html,body{height:auto}
 <label class="field" data-for="proof"><span>교정 차수 <i>(숫자만, 비우면 생략)</i></span><input id="round" inputmode="numeric" autocomplete="off" placeholder="예: 1"></label>
 <label class="field" data-for="proof"><span>간단한 리뷰 <i>(선택)</i></span><textarea id="review"></textarea></label>
 <label class="field" data-for="proof plan"><span>기한 <i>(작업 안내는 원고 전달 기한)</i></span><input id="deadline" type="date"></label>
+<label class="field" data-for="intro plan seoji proof promo2"><span>상단 인사</span><select id="hi" style="width:100%;min-height:40px;font:inherit;border:1px solid #bbb;border-radius:7px;padding:0 8px;background:transparent;color:inherit"></select></label>
+<label class="field" data-for="intro plan seoji proof promo2"><span>하단 인사</span><select id="bye" style="width:100%;min-height:40px;font:inherit;border:1px solid #bbb;border-radius:7px;padding:0 8px;background:transparent;color:inherit"></select></label>
 <label class="field chk" data-for="plan"><input id="pshort" type="checkbox" checked><span>초단 작품 (내부 표지 안내 포함)</span></label>
 <label class="field chk" data-for="plan"><input id="psite" type="checkbox" checked><span>정산 사이트 가입 안내 포함 (등록 작품이 없는 작가)</span></label>
 <label class="field" data-for="intro plan seoji promo2"><span>담당자 이름 <i>(작업 안내는 비우면 박규애)</i></span><input id="manager" autocomplete="off"></label>
@@ -175,12 +177,23 @@ function ph(name){return "\u0001"+name+"\u0002"}
 function fmtLong(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return"";return m[1]+"년 "+(+m[2])+"월 "+(+m[3])+"일"}
 function fmtDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return"";var d=new Date(+m[1],m[2]-1,+m[3]);return(+m[2])+"월 "+(+m[3])+"일("+"일월화수목금토"[d.getDay()]+")"}
 
+/* 상단·하단 인사 (첫인사 이후 메일). "def"=종류별 원래 문구, ""=넣지 않음. 고른 값은 메일 종류별로 따로 기억 */
+var HI=["좋은 아침입니다. 오늘도 기분 좋게 시작하셨을까요? ☀️","점심 식사는 맛있게 하셨을까요? 😊","나른한 오후, 잘 보내고 계실까요? ☕","즐거운 하루 보내고 계실까요!","한 주의 시작, 힘차게 열고 계실까요?","어느덧 한 주의 끝자락이네요. 이번 주도 고생 많으셨습니다.","편안한 주말 보내셨을까요?","그동안 잘 지내셨을까요? 😊","새해 복 많이 받으세요! 올해도 잘 부탁드립니다. 🎍"];
+var BYE=["활기찬 오전 보내세요.","즐겁고 기분 좋은 오후 보내세요.","오늘도 편안하고 좋은 하루 보내세요. 😊","편안한 저녁 보내세요.","즐겁고 편안한 주말 보내세요.","활기찬 한 주 보내시길 바랍니다.","날씨가 부쩍 쌀쌀해진 만큼 건강 유의하시고 따뜻하고 기분 좋은 하루 보내시길 바랍니다.","무더운 날씨에 건강 유의하시고 시원한 하루 보내시길 바랍니다.","환절기 건강 유의하시고 좋은 하루 보내시길 바랍니다.","새해에도 건강하시고 좋은 일만 가득하시길 바랍니다."];
+var GR={hi:{},bye:{}};
+function pick(k,def){var v=GR[k][cur];return v===undefined||v==="def"?def:v}
+["hi","bye"].forEach(function(k){
+  var el=document.getElementById(k);
+  [["def","기본 문구"],["","넣지 않음"]].concat((k==="hi"?HI:BYE).map(function(x){return[x,x]})).forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];el.appendChild(op)});
+  el.addEventListener("change",function(){GR[k][cur]=el.value;render()});
+});
 function build(){
   var miss=[];
   function need(v,name){if(v)return v;if(miss.indexOf(name)<0)miss.push(name);return ph(name)}
   var author=$("#author").value.trim(),title=$("#title").value.trim();
   var greet=author?"안녕하세요, "+author+" 작가님.":"안녕하세요, 작가님.";
   var s,b,lb=LB[cur]||"야화랩";
+  var top=function(def,gap){var v=pick("hi",def);return v?v+gap:""},end=function(def,gap){var v=pick("bye",def);return v?v+gap:""};
   if(cur==="receipt"){
     s="[야화랩] 투고 작품 접수 안내드립니다.";
     b=greet+"\n\n야화랩에 소중한 원고를 투고해 주셔서 감사합니다.\n\n보내주신 원고는 편집부에서 꼼꼼히 검토한 후, 영업일 기준 5일 이내에 결과를 회신드리겠습니다.\n합격 여부와 관계없이 모든 투고 건에 회신드리고 있으니 참고 부탁드립니다.\n\n짧지만 선명한 이야기부터 오래도록 기억에 남는 작품까지.\n작가님의 이야기를 독자에게 전할 수 있도록 좋은 작품을 기다리고 있습니다.\n\n조금만 기다려주시면 감사하겠습니다.\n편안한 하루 보내세요.\n\n감사합니다.\n\n야화랩 편집부 드림";
@@ -213,30 +226,30 @@ function build(){
   }else if(cur==="intro"){
     var it=need(title,"작품명"),mg=need($("#manager").value.trim(),"담당자 이름");
     s="["+lb+"] 담당 편집자 인사드립니다.";
-    b=greet+"\n<"+it+"> 작품을 담당하게 된 "+lb+" "+mg+"입니다.\n\n이렇게 인사드리게 되어 무척이나 기쁜 마음인데요.\n즐거운 작업이 되실 수 있도록 최선을 다하겠습니다. 🎶\n\n출간까지의 전반적인 과정은 저와 소통해 주시면 됩니다.\n원고 인도부터 교정·교열, 프로모션 협의에 이르기까지 작품 출간과 관련한 안내 사항은 앞으로 제가 전달해 드릴 예정입니다.\n\n판매 및 정산과 관련해서도 안내드립니다.\n판매 정산서는 계약서에 명시된 내용에 따라 매월 발생한 매출 내역을 기준으로 익월 25일까지 발송해 드리며, 정산금은 익익월 말일에 지급됩니다. 단, 지급일이 공휴일인 경우 그 첫 영업일에 지급됩니다.\n아울러 출간 후 첫 일주일간의 판매량은 제가 별도로 취합하여 간략하게 전달해 드리고 있으니 참고 부탁드립니다.\n정산 사이트도 별도로 운영하고 있으며, 금주 내로 사이트 가입을 요청하는 메일이 발송될 예정입니다. 메일을 확인하신 후 비밀번호를 설정하여 이용해 주시면 됩니다.\n\n이 외에도 작품과 관련해 궁금하신 사항이나 요청하실 내용이 있다면 언제든 편하게 말씀해 주세요.\n세부적인 작품 관련 논의는 별도 메일을 통해 이어가도록 하겠습니다.\n\n앞으로 잘 부탁드립니다.\n\n감사합니다.\n\n"+mg+" 드림";
+    b=greet+"\n<"+it+"> 작품을 담당하게 된 "+lb+" "+mg+"입니다.\n\n"+top("","\n\n")+"이렇게 인사드리게 되어 무척이나 기쁜 마음인데요.\n즐거운 작업이 되실 수 있도록 최선을 다하겠습니다. 🎶\n\n출간까지의 전반적인 과정은 저와 소통해 주시면 됩니다.\n원고 인도부터 교정·교열, 프로모션 협의에 이르기까지 작품 출간과 관련한 안내 사항은 앞으로 제가 전달해 드릴 예정입니다.\n\n판매 및 정산과 관련해서도 안내드립니다.\n판매 정산서는 계약서에 명시된 내용에 따라 매월 발생한 매출 내역을 기준으로 익월 25일까지 발송해 드리며, 정산금은 익익월 말일에 지급됩니다. 단, 지급일이 공휴일인 경우 그 첫 영업일에 지급됩니다.\n아울러 출간 후 첫 일주일간의 판매량은 제가 별도로 취합하여 간략하게 전달해 드리고 있으니 참고 부탁드립니다.\n정산 사이트도 별도로 운영하고 있으며, 금주 내로 사이트 가입을 요청하는 메일이 발송될 예정입니다. 메일을 확인하신 후 비밀번호를 설정하여 이용해 주시면 됩니다.\n\n이 외에도 작품과 관련해 궁금하신 사항이나 요청하실 내용이 있다면 언제든 편하게 말씀해 주세요.\n세부적인 작품 관련 논의는 별도 메일을 통해 이어가도록 하겠습니다.\n\n앞으로 잘 부탁드립니다.\n\n"+end("","\n")+"감사합니다.\n\n"+mg+" 드림";
   }else if(cur==="plan"){
     var kt=need(title,"작품명"),kd=need(fmtLong($("#deadline").value),"기한"),km=$("#manager").value.trim()||"박규애";
     var sec=["원고 인도 및 교정 진행\n"+kd+"까지 원고를 전달해 주시면, 원고가 도착하는 대로 교정 작업을 진행할 예정입니다. 출간은 원고 수령 후 2주 이내를 목표로 하고 있습니다.\n교정은 필요한 경우 또는 작가님께서 요청하시는 경우 2차까지 진행하고 있으니 참고 부탁드립니다.",
       "표지 관련\n완고와 제목이 확정된 후 표지 작업이 진행됩니다.\n미리 생각해 두신 표지 분위기나 참고할 만한 이미지, 오브제 등이 있으시다면 전달 부탁드립니다. 보내주신 자료를 참고하여 작업하도록 하겠습니다."+($("#pshort").checked?"\n다만 초단 작품은 별도의 외주 작업 없이 내부에서 직접 표지를 제작하고 있어 주로 심플한 디자인 위주로 진행됩니다. 현재 야화랩 또는 트루비를 통해 출간된 작품들의 표지를 참고해 주시면 감사하겠습니다.":"")];
     if($("#psite").checked)sec.push("정산 사이트 가입 안내 메일\n현재 등록된 작품이 없어 정산 사이트 내 일부 정보만 확인하실 수 있는 상태이나, 가입을 진행하실 수 있도록 안내 메일을 발송해 드렸습니다.\n혹시 메일이 확인되지 않는 경우 스팸 메일함도 확인 부탁드리며, 수신하지 못하셨다면 말씀해 주세요. 확인 후 재전송해 드리겠습니다.");
     s="["+lb+"] <"+kt+"> 작업 진행 관련하여 안내드립니다.";
-    b="안녕하세요, "+(author?author+" ":"")+"작가님!\n"+lb+" "+km+"입니다.\n\n점심 식사는 맛있게 하셨을까요? 😊\n교정 및 표지 작업 일정은 아래와 같이 진행하려고 합니다.\n\n"+sec.map(function(x,i){return(i+1)+". "+x}).join("\n\n")+"\n\n그러면 작가님께서 새롭게 더해 주실 이야기를 즐거운 마음으로 기다리고 있겠습니다. 🎶\n그 밖에도 일정과 관련하여 조율이 필요한 부분이나 궁금하신 점이 있으시면 언제든 편하게 말씀해 주세요.\n\n즐겁고 기분 좋은 오후 보내세요.\n감사합니다.\n\n"+km+" 드림";
+    b="안녕하세요, "+(author?author+" ":"")+"작가님!\n"+lb+" "+km+"입니다.\n\n"+top("점심 식사는 맛있게 하셨을까요? 😊","\n")+"교정 및 표지 작업 일정은 아래와 같이 진행하려고 합니다.\n\n"+sec.map(function(x,i){return(i+1)+". "+x}).join("\n\n")+"\n\n그러면 작가님께서 새롭게 더해 주실 이야기를 즐거운 마음으로 기다리고 있겠습니다. 🎶\n그 밖에도 일정과 관련하여 조율이 필요한 부분이나 궁금하신 점이 있으시면 언제든 편하게 말씀해 주세요.\n\n"+end("즐겁고 기분 좋은 오후 보내세요.","\n")+"감사합니다.\n\n"+km+" 드림";
   }else if(cur==="seoji"){
     var st=need(title,"작품명"),sm=need($("#manager").value.trim(),"담당자 이름"),smo=need($("#sjmonth").value.replace(/\D/g,""),"출간월"),sdl=need(fmtDate($("#sjdue").value),"기간");
     var sch=need($("#sjchars").value.replace(/[^\d.]/g,""),"글자수"),srg=need($("#sjrange").value.replace(/원/g,"").trim(),"금액"),spr=need($("#sjprice").value.replace(/원/g,"").trim(),"가격");
     s="["+lb+"] <"+st+"> 서지 정보 전달 요청드립니다.";
-    b=greet+"\n"+lb+" "+sm+"입니다.\n\n저희 <"+st+"> 작품 "+smo+"월 출간으로 리디북스 선독점 접수하고자 합니다.\n아래 서지 정보를 작성하시어 "+sdl+"까지 전달해 주실 수 있을지 확인 부탁드립니다.\n\n-----\n\n1) 권별 가격\n> 단행본 가격은 통상적으로 공백 미포함 "+sch+"만 자 내외에 "+srg+"원 안팎으로 확인됩니다.\n저희 작품도 "+spr+"원으로 제안드리며, 혹시 다른 제안 사항 있으신 경우 말씀 부탁드립니다.\n\n2) 작품 소개글\n\n3) 작품 키워드\nhttps://ridibooks.com/keyword-finder/bl?set_id=15&page=1\n위 링크에서 작품에 맞는 키워드를 선정하셔서 전달 부탁드립니다.\n\n4) BL 가이드\n*배경/분야: \n*작품 키워드: \n\n*인물 소개\n공- \n수- \n\n*이럴 때 보세요: \n\n*공감 글귀: \n\n-----\n\n궁금하신 점 있으시다면 언제든 편히 말씀 부탁드립니다.\n\n감사합니다.\n\n"+sm+" 드림";
+    b=greet+"\n"+lb+" "+sm+"입니다.\n\n"+top("","\n\n")+"저희 <"+st+"> 작품 "+smo+"월 출간으로 리디북스 선독점 접수하고자 합니다.\n아래 서지 정보를 작성하시어 "+sdl+"까지 전달해 주실 수 있을지 확인 부탁드립니다.\n\n-----\n\n1) 권별 가격\n> 단행본 가격은 통상적으로 공백 미포함 "+sch+"만 자 내외에 "+srg+"원 안팎으로 확인됩니다.\n저희 작품도 "+spr+"원으로 제안드리며, 혹시 다른 제안 사항 있으신 경우 말씀 부탁드립니다.\n\n2) 작품 소개글\n\n3) 작품 키워드\nhttps://ridibooks.com/keyword-finder/bl?set_id=15&page=1\n위 링크에서 작품에 맞는 키워드를 선정하셔서 전달 부탁드립니다.\n\n4) BL 가이드\n*배경/분야: \n*작품 키워드: \n\n*인물 소개\n공- \n수- \n\n*이럴 때 보세요: \n\n*공감 글귀: \n\n-----\n\n궁금하신 점 있으시다면 언제든 편히 말씀 부탁드립니다.\n\n"+end("","\n")+"감사합니다.\n\n"+sm+" 드림";
   }else if(cur==="promo2"){
     var pm=need($("#sjmonth").value.replace(/\D/g,""),"출간월"),pp=need($("#pplat").value.trim(),"플랫폼"),pr=need($("#pround").value.replace(/\D/g,""),"출간 차수"),pg=need($("#manager").value.trim(),"담당자 이름");
     var pt=need(title,"작품명"),pa=need(author,"작가명"),ps=need($("#pstart").value,"프로모션 시작일");
     var dash=function(id){return $(id).value.trim()||"-"},bar2="────────────────────────";
     s="["+lb+"] "+pm+"월 "+pp+" "+pr+"차 독점 출간 도서 프로모션 안내드립니다.";
-    b=greet+"\n"+lb+" "+pg+"입니다.\n\n즐거운 하루 보내고 계실까요!\n"+pm+"월 "+pp+" "+pr+"차 독점 출간 도서의 프로모션 사항이 확정되어 안내해 드립니다.\n\n"+bar2+"\n■ 작품 정보\n- 작품명: "+pt+"\n- 저자명: "+pa+"\n- 레이블명: "+lb+"\n\n■ 프로모션\n- 시작일: "+ps+"\n- 종료일: "+dash("#pend")+"\n- 프로모션명: "+dash("#pname")+"\n- 프로모션 내용: "+dash("#pcont")+"\n\n■ 노출 영역\n- 오늘리디의발견 (사전보장): "+dash("#pdisc")+"\n- 새로나온작품 (사전보장): "+dash("#pnew")+"\n- MD 추천영역 노출: "+dash("#pmd")+"\n\n■ 독점기간\n- "+dash("#pexcl")+"\n"+bar2+"\n\n추가로 궁금하신 사항이 있으시면 언제든 편하게 문의 부탁드립니다.\n\n날씨가 부쩍 쌀쌀해진 만큼 건강 유의하시고 따뜻하고 기분 좋은 하루 보내시길 바랍니다.\n감사합니다.\n\n"+pg+" 드림";
+    b=greet+"\n"+lb+" "+pg+"입니다.\n\n"+top("즐거운 하루 보내고 계실까요!","\n")+pm+"월 "+pp+" "+pr+"차 독점 출간 도서의 프로모션 사항이 확정되어 안내해 드립니다.\n\n"+bar2+"\n■ 작품 정보\n- 작품명: "+pt+"\n- 저자명: "+pa+"\n- 레이블명: "+lb+"\n\n■ 프로모션\n- 시작일: "+ps+"\n- 종료일: "+dash("#pend")+"\n- 프로모션명: "+dash("#pname")+"\n- 프로모션 내용: "+dash("#pcont")+"\n\n■ 노출 영역\n- 오늘리디의발견 (사전보장): "+dash("#pdisc")+"\n- 새로나온작품 (사전보장): "+dash("#pnew")+"\n- MD 추천영역 노출: "+dash("#pmd")+"\n\n■ 독점기간\n- "+dash("#pexcl")+"\n"+bar2+"\n\n추가로 궁금하신 사항이 있으시면 언제든 편하게 문의 부탁드립니다.\n\n"+end("날씨가 부쩍 쌀쌀해진 만큼 건강 유의하시고 따뜻하고 기분 좋은 하루 보내시길 바랍니다.","\n")+"감사합니다.\n\n"+pg+" 드림";
   }else{
     var t=need(title,"작품명"),d=need(fmtDate($("#deadline").value),"기한");
     var r=$("#round").value.replace(/\D/g,""),n=r?r+"차 ":"",rv=$("#review").value.trim();
     s="["+lb+"] <"+t+"> "+n+"교정고 전달드립니다.";
-    b=greet+"\n"+lb+" 박규애입니다.\n\n<"+t+"> "+n+"교정고 전달드립니다.\n\n몇 가지 확인이 필요한 사항은 (@의견)으로 함께 남겨두었습니다. 그 외 자세한 교정 관련 사항은 가이드 파일을 참고 부탁드립니다.\n교정과 관련해 궁금하신 점이 있으시면 언제든 편하게 문의해 주세요.\n\n"+(rv?rv+"\n\n":"")+"<"+t+"> "+n+"수정고는 "+d+"까지 전달 가능하실까요?\n일정상 시간이 더 필요하시다면 편하게 말씀해 주세요.\n\n감사합니다.\n\n박규애 드림.";
+    b=greet+"\n"+lb+" 박규애입니다.\n\n"+top("","\n\n")+"<"+t+"> "+n+"교정고 전달드립니다.\n\n몇 가지 확인이 필요한 사항은 (@의견)으로 함께 남겨두었습니다. 그 외 자세한 교정 관련 사항은 가이드 파일을 참고 부탁드립니다.\n교정과 관련해 궁금하신 점이 있으시면 언제든 편하게 문의해 주세요.\n\n"+(rv?rv+"\n\n":"")+"<"+t+"> "+n+"수정고는 "+d+"까지 전달 가능하실까요?\n일정상 시간이 더 필요하시다면 편하게 말씀해 주세요.\n\n"+end("","\n")+"감사합니다.\n\n박규애 드림.";
   }
   return{s:s,b:b,miss:miss};
 }
@@ -253,6 +266,7 @@ function fill(el,text){
 }
 
 function render(){
+  ["hi","bye"].forEach(function(k){$("#"+k).value=GR[k][cur]===undefined?"def":GR[k][cur]});
   var m=build();lastMiss=m.miss;
   fill($("#subj"),m.s);fill($("#body"),m.b);
   document.querySelectorAll("[data-dock]").forEach(function(d){
@@ -291,7 +305,7 @@ document.addEventListener("click",function(e){
   if(a==="cs")copy(m.s,"제목을 복사했습니다.");
   else if(a==="cb")copy(m.b,"본문을 복사했습니다.");
   else if(a==="ca")copy(m.s+"\n\n"+m.b,"제목과 본문을 복사했습니다.");
-  else if(a==="clear"){["author","title","comment","round","review","deadline","promo","release","email","manager","sjmonth","sjdue","sjchars","sjrange","sjprice","pstart","pend","pdisc","pnew","pmd"].forEach(function(id){$("#"+id).value=""});$("#pplat").value="리디";$("#pround").value="1";$("#pname").value="기본보장";$("#pcont").value="캘린더 노출+이 작품 어때요";$("#pexcl").value="30일 (1개월)";$("#valid").value="14";$("#rate").value="80";$("#plat").value="리디북스";LB=Object.assign({},LB_DEF);GI=[];$("#inq").checked=false;$("#pshort").checked=$("#psite").checked=true;drawItems();render()}
+  else if(a==="clear"){["author","title","comment","round","review","deadline","promo","release","email","manager","sjmonth","sjdue","sjchars","sjrange","sjprice","pstart","pend","pdisc","pnew","pmd"].forEach(function(id){$("#"+id).value=""});$("#pplat").value="리디";$("#pround").value="1";$("#pname").value="기본보장";$("#pcont").value="캘린더 노출+이 작품 어때요";$("#pexcl").value="30일 (1개월)";$("#valid").value="14";$("#rate").value="75";$("#plat").value="리디북스";LB=Object.assign({},LB_DEF);GR={hi:{},bye:{}};GI=[];$("#inq").checked=false;$("#pshort").checked=$("#psite").checked=true;drawItems();render()}
 });
 PRE_LABEL.forEach(function(lb,i){
   var b=document.createElement("button");b.type="button";b.className="btn sm";b.textContent=lb;

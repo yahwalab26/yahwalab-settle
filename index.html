@@ -13,12 +13,12 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/css/tokens.css?v=2.40.2">
-<link rel="stylesheet" href="assets/css/base.css?v=2.40.2">
-<link rel="stylesheet" href="assets/css/shell.css?v=2.40.2">
-<link rel="stylesheet" href="assets/css/components.css?v=2.40.2">
-<link rel="stylesheet" href="assets/css/buttons.css?v=2.40.2">
-<link rel="stylesheet" href="assets/css/pages.css?v=2.40.2">
+<link rel="stylesheet" href="assets/css/tokens.css?v=2.41.1">
+<link rel="stylesheet" href="assets/css/base.css?v=2.41.1">
+<link rel="stylesheet" href="assets/css/shell.css?v=2.41.1">
+<link rel="stylesheet" href="assets/css/components.css?v=2.41.1">
+<link rel="stylesheet" href="assets/css/buttons.css?v=2.41.1">
+<link rel="stylesheet" href="assets/css/pages.css?v=2.41.1">
 <style>/* 시작 안내(#boot): 외부 CSS·JS가 안 떠도 보이도록 여기에 둠. 8초가 지나면 CSS만으로 "다시 시도" 링크가 나타남 */
 #boot{margin:96px auto 0;text-align:center}#boot[hidden]{display:none}#boot p{margin:0}#boot .bh{margin-top:14px;font-size:13px;visibility:hidden;animation:ywb 0s 8s forwards}
 #boot .bh a{display:inline-block;padding:12px 8px;color:#111;text-decoration:underline}@keyframes ywb{to{visibility:visible}}</style>
@@ -56,6 +56,7 @@
 <section id="author" hidden>
   <header><div><img class="logo" src="https://github.com/yahwalab26/yahwalab/blob/main/assets/img/logo-yahwa.png?raw=true" alt="야화랩 YAHWA LAB"><p class="sub">야화랩 정산 사이트</p></div>
     <div class="who"><span id="awho"></span><span class="wb"><button class="lnk" id="pwb2">비밀번호 변경</button><button class="lnk out">로그아웃</button></span></div></header>
+  <button type="button" id="nt27" aria-haspopup="dialog" hidden><span class="ntl">공지</span><span class="ntt">2027년 1월 1일부터 원천징수세율 변경 안내</span></button>
   <div class="card" id="sch" style="margin-top:20px"></div>
   <nav id="anav" aria-label="작가 페이지 바로가기"><button type="button" data-t="as-1">월별 정산서</button><button type="button" data-t="as-2">계약 비율</button><button type="button" data-t="as-3">통계</button><button type="button" data-t="as-4">일일 현황</button></nav>
   <h2 id="as-1"><small>(01)</small>월별 정산서</h2>
@@ -162,8 +163,8 @@
   <div class="pg" id="pg-settle" hidden>
   <h2><small>(01)</small>월 정산서</h2>
   <div class="row" style="gap:10px"><label class="k" for="sm">판매보고 기준월</label><input id="sm" type="month" style="width:auto;height:36px;padding:0 6px">
-    <span class="k">원천징수율</span><b id="sxv" style="min-width:44px;text-align:center">3.3%</b><span id="sxw" class="row" style="gap:6px" hidden><input id="sx" type="number" step="0.1" min="0" max="100" value="3.3" aria-label="원천징수율(%)" style="width:80px;height:36px;padding:0 6px"></span><button class="ghost" id="sxe" style="min-width:64px">수정</button></div>
-  <p class="k" style="text-align:center;font-size:12px;margin:10px 0 18px">기준월의 판매를 작가별로 합산합니다. 작가 정산액 = 작품별 총 정산액 × 작가 비율(반올림), 원천징수액 = 작가 정산액 합계 기준 소득세 3% + 지방소득세(소득세의 10%), 각각 10원 미만 내림 (원천징수율이 3.3%가 아니면 합계 × 원천징수율 내림), 출판사 공제액 = 총 정산액 − 작가 정산액.</p>
+    <span class="k">원천징수율</span><b id="sxv" style="min-width:44px;text-align:center">3.3%</b><input id="sx" type="hidden" value="3.3"></div>
+  <p class="k" style="text-align:center;font-size:12px;margin:10px 0 18px">기준월의 판매를 작가별로 합산합니다. 작가 정산액 = 작품별 총 정산액 × 작가 비율(반올림), 원천징수액 = 작가 정산액 합계 기준 소득세(2027년 지급분부터 2%, 이전 3%) + 지방소득세(소득세의 10%), 각각 10원 미만 내림, 출판사 공제액 = 총 정산액 − 작가 정산액.</p>
   
   <div class="tw"><table class="vm"><caption class="sr-only">작가별 월 정산</caption><thead><tr><th>작가</th><th class="r">총 정산액</th><th class="r">작가 정산액</th><th class="r hm">원천징수</th><th class="r">실 지급액</th><th class="r hm">출판사 공제</th><th class="cc">상태</th></tr></thead><tbody id="sl"></tbody><tfoot id="slf"></tfoot></table></div>
   <div class="row" style="justify-content:flex-start;gap:10px;margin:14px 0 0"><button class="ghost" id="spl" type="button">플래너용 복사</button><span class="k" style="font-size:12px">플랫폼별 총 정산액·출판사 공제를 복사합니다(읽기 전용). 출판사 플래너 매출 탭의 '한 번에 붙여넣기'에 붙여넣으세요.</span></div>
@@ -231,19 +232,19 @@
 <div id="rrnpk" hidden role="status" aria-live="polite" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:#fff;border:1px solid #17171A;padding:12px 14px;max-width:min(380px,calc(100vw - 24px));box-shadow:0 4px 18px rgba(0,0,0,.18)"></div>
 <div id="lay" class="lay" hidden><div class="lp" role="dialog" aria-modal="true" aria-labelledby="lt"><button class="ghost lx" id="lxb" type="button" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="lbody"></div></div></div>
 <script src="/libs/supabase-2.49.4.js"></script>
-<script src="assets/js/core/boot.js?v=2.40.2"></script>
-<script src="assets/js/core/loader.js?v=2.40.2"></script>
-<script src="assets/js/core/auth.js?v=2.40.2"></script>
-<script src="assets/js/core/enter.js?v=2.40.2"></script>
-<script src="assets/js/core/password.js?v=2.40.2"></script>
-<script src="assets/js/core/start-hash.js?v=2.40.2"></script>
-<script src="assets/js/core/embed.js?v=2.40.2"></script>
-<script src="assets/js/core/dates.js?v=2.40.2"></script>
-<script src="assets/js/core/session.js?v=2.40.2"></script>
-<script src="assets/js/core/layer.js?v=2.40.2"></script>
-<script src="assets/js/core/work-shared.js?v=2.40.2"></script>
-<script src="assets/js/core/statement-calc.js?v=2.40.2"></script>
-<script src="assets/js/core/statement-html.js?v=2.40.2"></script>
-<script src="assets/js/core/statement-print.js?v=2.40.2"></script>
-<script src="assets/js/core/error-report.js?v=2.40.2"></script>
-<script src="assets/js/core/invite.js?v=2.40.2"></script></body></html>
+<script src="assets/js/core/boot.js?v=2.41.1"></script>
+<script src="assets/js/core/loader.js?v=2.41.1"></script>
+<script src="assets/js/core/auth.js?v=2.41.1"></script>
+<script src="assets/js/core/enter.js?v=2.41.1"></script>
+<script src="assets/js/core/password.js?v=2.41.1"></script>
+<script src="assets/js/core/start-hash.js?v=2.41.1"></script>
+<script src="assets/js/core/embed.js?v=2.41.1"></script>
+<script src="assets/js/core/dates.js?v=2.41.1"></script>
+<script src="assets/js/core/session.js?v=2.41.1"></script>
+<script src="assets/js/core/layer.js?v=2.41.1"></script>
+<script src="assets/js/core/work-shared.js?v=2.41.1"></script>
+<script src="assets/js/core/statement-calc.js?v=2.41.1"></script>
+<script src="assets/js/core/statement-html.js?v=2.41.1"></script>
+<script src="assets/js/core/statement-print.js?v=2.41.1"></script>
+<script src="assets/js/core/error-report.js?v=2.41.1"></script>
+<script src="assets/js/core/invite.js?v=2.41.1"></script></body></html>

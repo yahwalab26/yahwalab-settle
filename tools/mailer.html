@@ -44,6 +44,18 @@ button,input,textarea{font:inherit;color:inherit}
 .sw.on{background:var(--ink);border-color:var(--ink);color:var(--onink)}
 .field{display:block;margin:0 0 12px}
 .field:last-child{margin:0}
+#fields{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;align-content:start}
+#fields>*{grid-column:1/-1;min-width:0}
+#fields>.half{grid-column:auto}
+.slot{display:inline;padding:1px 6px;border:1px dashed var(--mute);border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.slot:hover,.slot[aria-expanded="true"]{border-color:var(--focus);background:var(--hl)}
+.slot.off{color:var(--mute)}
+.pk{display:block;margin:6px 0;padding:4px 0 4px 10px;border-left:2px solid var(--focus);white-space:normal}
+.pk button{display:block;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.pk button:hover,.pk button[aria-pressed="true"]{background:var(--hl)}
+.pk .row{display:flex;gap:6px;margin-top:4px}
+.pk .row input{flex:1;min-width:0;min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:inherit;font:inherit}
+.pk .row button{width:auto;border:1px solid var(--line)}
 .field>span{display:block;margin-bottom:4px;font-size:12.5px;color:var(--ink2)}
 .field>span i{font-style:normal;color:var(--mute)}
 .field input,.field textarea{width:100%;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
@@ -94,40 +106,38 @@ html,body{height:auto}
 <div class="form">
 <div class="sec"><h2>메일 종류</h2><div class="seg2" id="types" role="group" aria-label="메일 종류"></div></div>
 <div class="sec" id="fields">
+<div class="field" data-for="intro plan seoji proof promo2"><span>레이블</span><div class="seg2" id="lblseg" role="group" aria-label="레이블"></div></div>
+<label class="field" data-for="intro plan seoji proof promo2"><span>담당자 이름</span><input id="manager" autocomplete="off"></label>
 <label class="field" data-for="all"><span>작가명 <i>(비우면 ‘작가님’; 프로모션은 저자명으로도 사용)</i></span><input id="author" autocomplete="off"></label>
+<label class="field" data-for="reject accept proof contract intro plan seoji promo2" data-sec2><span>작품명</span><input id="title" autocomplete="off"></label>
 <label class="field chk" data-for="contract"><input id="inq" type="checkbox"><span>작가 문의에 답하는 메일</span></label>
 <div class="field" id="gform" data-for="contract"><span>안내 항목</span><div id="gitems"></div><div class="gadd" id="gadd"></div></div>
-<div class="field" data-for="intro plan seoji proof promo2"><span>레이블</span><div class="seg2" id="lblseg" role="group" aria-label="레이블"></div></div>
-<label class="field" data-for="reject accept proof contract intro plan seoji promo2" data-sec2><span>작품명</span><input id="title" autocomplete="off"></label>
+<label class="field" data-for="contract" data-sec2><span>프로모션 접수 시기</span><input id="promo" autocomplete="off" placeholder="예: 11월 초"></label>
+<label class="field" data-for="contract" data-sec2><span>출간 목표 월</span><input id="release" autocomplete="off" placeholder="예: 12월"></label>
 <label class="field" data-for="accept"><span>작품 호평 코멘트 <i>(선택)</i></span><textarea id="comment"></textarea></label>
 <label class="field" data-for="accept contract"><span>작가 비율 <i>(%, 숫자만)</i></span><input id="rate" inputmode="decimal" autocomplete="off" value="75"></label>
 <label class="field" data-for="accept"><span>1차 출간 플랫폼</span><input id="plat" autocomplete="off" value="리디북스"></label>
 <label class="field" data-for="proof"><span>교정 차수 <i>(숫자만, 비우면 생략)</i></span><input id="round" inputmode="numeric" autocomplete="off" placeholder="예: 1"></label>
-<label class="field" data-for="proof"><span>간단한 리뷰 <i>(선택)</i></span><textarea id="review"></textarea></label>
 <label class="field" data-for="proof plan"><span>기한 <i>(작업 안내는 원고 전달 기한)</i></span><input id="deadline" type="date"></label>
-<label class="field" data-for="intro plan seoji proof promo2"><span>상단 인사</span><select id="hi" style="width:100%;min-height:40px;font:inherit;border:1px solid #bbb;border-radius:7px;padding:0 8px;background:transparent;color:inherit"></select></label>
-<label class="field" data-for="intro plan seoji proof promo2"><span>하단 인사</span><select id="bye" style="width:100%;min-height:40px;font:inherit;border:1px solid #bbb;border-radius:7px;padding:0 8px;background:transparent;color:inherit"></select></label>
+<label class="field" data-for="proof"><span>간단한 리뷰 <i>(선택)</i></span><textarea id="review"></textarea></label>
 <label class="field chk" data-for="plan"><input id="psite" type="checkbox" checked><span>정산 사이트 가입 안내 포함 (등록 작품이 없는 작가)</span></label>
-<label class="field" data-for="intro plan seoji proof promo2"><span>담당자 이름</span><input id="manager" autocomplete="off"></label>
+<label class="field" data-for="esign"><span>작가 이메일</span><input id="email" type="email" autocomplete="off" placeholder="예: name@naver.com"></label>
+<label class="field" data-for="esign"><span>서명 유효기간 <i>(일, 숫자만)</i></span><input id="valid" inputmode="numeric" autocomplete="off" value="14"></label>
+<label class="field half" data-for="promo2"><span>프로모션 시작일</span><input id="pstart" type="date"></label>
+<label class="field half" data-for="promo2"><span>프로모션 종료일 <i>(비우면 -)</i></span><input id="pend" type="date"></label>
 <label class="field" data-for="seoji promo2"><span>출간월 <i>(숫자만)</i></span><input id="sjmonth" inputmode="numeric" autocomplete="off" placeholder="예: 12"></label>
 <label class="field" data-for="seoji"><span>전달 기한</span><input id="sjdue" type="date"></label>
 <label class="field" data-for="seoji"><span>글자수 <i>(공백 미포함, 만 자 단위 숫자)</i></span><input id="sjchars" inputmode="decimal" autocomplete="off" placeholder="예: 10"></label>
-<label class="field" data-for="seoji"><span>통상 금액 <i>(원, 숫자)</i></span><input id="sjrange" autocomplete="off" placeholder="예: 3,000"></label>
-<label class="field" data-for="seoji"><span>제안 가격 <i>(원, 숫자)</i></span><input id="sjprice" autocomplete="off" placeholder="예: 3,200"></label>
-<label class="field" data-for="promo2"><span>플랫폼 <i>(예: 리디)</i></span><input id="pplat" autocomplete="off" value="리디"></label>
-<label class="field" data-for="promo2"><span>출간 차수 <i>(숫자만)</i></span><input id="pround" inputmode="numeric" autocomplete="off" value="1"></label>
-<label class="field" data-for="promo2"><span>프로모션 시작일</span><input id="pstart" type="date"></label>
-<label class="field" data-for="promo2"><span>프로모션 종료일 <i>(비우면 -)</i></span><input id="pend" type="date"></label>
-<label class="field" data-for="promo2"><span>프로모션명 <i>(비우면 -)</i></span><input id="pname" autocomplete="off" value="기본보장"></label>
-<label class="field" data-for="promo2"><span>프로모션 내용 <i>(비우면 -)</i></span><input id="pcont" autocomplete="off" value="캘린더 노출+이 작품 어때요"></label>
-<label class="field" data-for="promo2"><span>오늘리디의발견 (사전보장) <i>(비우면 -)</i></span><input id="pdisc" autocomplete="off"></label>
-<label class="field" data-for="promo2"><span>새로나온작품 (사전보장) <i>(비우면 -)</i></span><input id="pnew" autocomplete="off"></label>
-<label class="field" data-for="promo2"><span>MD 추천영역 노출 <i>(비우면 -)</i></span><input id="pmd" autocomplete="off"></label>
-<label class="field" data-for="promo2"><span>독점기간 <i>(비우면 -)</i></span><input id="pexcl" autocomplete="off" value="30일 (1개월)"></label>
-<label class="field" data-for="esign"><span>작가 이메일</span><input id="email" type="email" autocomplete="off" placeholder="예: name@naver.com"></label>
-<label class="field" data-for="esign"><span>서명 유효기간 <i>(일, 숫자만)</i></span><input id="valid" inputmode="numeric" autocomplete="off" value="14"></label>
-<label class="field" data-for="contract" data-sec2><span>프로모션 접수 시기</span><input id="promo" autocomplete="off" placeholder="예: 11월 초"></label>
-<label class="field" data-for="contract" data-sec2><span>출간 목표 월</span><input id="release" autocomplete="off" placeholder="예: 12월"></label>
+<label class="field half" data-for="seoji"><span>통상 금액 <i>(원, 숫자)</i></span><input id="sjrange" autocomplete="off" placeholder="예: 3,000"></label>
+<label class="field half" data-for="seoji"><span>제안 가격 <i>(원, 숫자)</i></span><input id="sjprice" autocomplete="off" placeholder="예: 3,200"></label>
+<label class="field half" data-for="promo2"><span>플랫폼 <i>(예: 리디)</i></span><input id="pplat" autocomplete="off" value="리디"></label>
+<label class="field half" data-for="promo2"><span>출간 차수 <i>(숫자만)</i></span><input id="pround" inputmode="numeric" autocomplete="off" value="1"></label>
+<label class="field" data-for="none"><span>프로모션명 <i>(비우면 -)</i></span><input id="pname" autocomplete="off" value="기본보장"></label>
+<label class="field" data-for="none"><span>프로모션 내용 <i>(비우면 -)</i></span><input id="pcont" autocomplete="off" value="캘린더 노출+이 작품 어때요"></label>
+<label class="field" data-for="none"><span>오늘리디의발견 (사전보장) <i>(비우면 -)</i></span><input id="pdisc" autocomplete="off"></label>
+<label class="field" data-for="none"><span>새로나온작품 (사전보장) <i>(비우면 -)</i></span><input id="pnew" autocomplete="off"></label>
+<label class="field" data-for="none"><span>MD 추천영역 노출 <i>(비우면 -)</i></span><input id="pmd" autocomplete="off"></label>
+<label class="field" data-for="none"><span>독점기간 <i>(비우면 -)</i></span><input id="pexcl" autocomplete="off" value="30일 (1개월)"></label>
 </div>
 </div>
 <div class="dock" data-dock></div>
@@ -181,18 +191,46 @@ var HI=["오늘도 기분 좋게 시작하셨을까요? ☀️","점심 식사�
 var BYE=["활기찬 오전 보내세요.","즐겁고 기분 좋은 오후 보내세요.","오늘도 편안하고 좋은 하루 보내세요. 😊","편안한 저녁 보내세요.","즐겁고 편안한 주말 보내세요.","활기찬 한 주 보내시길 바랍니다.","날씨가 부쩍 쌀쌀해진 만큼 건강 유의하시고 따뜻하고 기분 좋은 하루 보내시길 바랍니다.","무더운 날씨에 건강 유의하시고 시원한 하루 보내시길 바랍니다.","환절기 건강 유의하시고 좋은 하루 보내시길 바랍니다.","새해에도 건강하시고 좋은 일만 가득하시길 바랍니다."];
 var GR={hi:{},bye:{}};
 function pick(k,def){var v=GR[k][cur];return v===undefined||v==="def"?def:v}
-["hi","bye"].forEach(function(k){
-  var el=document.getElementById(k);
-  [["def","기본 문구"],["","넣지 않음"]].concat((k==="hi"?HI:BYE).map(function(x){return[x,x]})).forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];el.appendChild(op)});
-  el.addEventListener("change",function(){GR[k][cur]=el.value;render()});
-});
+/* 미리보기에서 눌러 바꾸는 자리: \u0003이름\u0004값\u0004뒤 간격\u0005 */
+var OPEN="",SLOTRE=/\u0003([^\u0004]*)\u0004([^\u0004]*)\u0004([^\u0005]*)\u0005/g;
+var SLOTNAME={hi:"여는 인사",bye:"맺는 인사",pname:"프로모션명",pcont:"프로모션 내용",pdisc:"오늘리디의발견",pnew:"새로나온작품",pmd:"MD 추천영역",pexcl:"독점기간"};
+function slot(k,v,gap){return "\u0003"+k+"\u0004"+v+"\u0004"+(gap||"")+"\u0005"}
+function greetKey(k){return k==="hi"||k==="bye"}
+function strip(t){return t.replace(SLOTRE,function(_,k,v,gap){return greetKey(k)?(v?v+gap:""):(v||"-")})}
+/* 지금 계절·요일·시간에 맞는 인사를 위로(자동으로 바꿔 넣지는 않음) */
+function fit(t){
+  var d=new Date(),m=d.getMonth()+1,w=d.getDay(),h=d.getHours(),n=0;
+  [[/새해/,m===1],[/쌀쌀/,m>=10||m<=2],[/무더운/,m>=6&&m<=8],[/환절기/,m===3||m===4||m===9||m===10],[/주말 보내세요/,w===5],[/주말 보내셨/,w===1],[/한 주/,w===1],[/오전|기분 좋게 시작/,h<11],[/점심/,h>=11&&h<14],[/오후/,h>=13&&h<18],[/저녁/,h>=17]]
+    .forEach(function(r){if(r[0].test(t))n+=r[1]?2:-2});
+  return n;
+}
+function closeSlot(){OPEN="";render()}
+function picker(k,v){
+  var box=document.createElement("span");box.className="pk";box.setAttribute("role","group");box.setAttribute("aria-label",SLOTNAME[k]);
+  function set(x){if(greetKey(k))GR[k][cur]=x;else $("#"+k).value=x}
+  function opt(text,x,on){var o=document.createElement("button");o.type="button";o.textContent=text;o.setAttribute("aria-pressed",!!on);o.addEventListener("click",function(){set(x);closeSlot()});box.appendChild(o)}
+  if(greetKey(k)){
+    var now=pick(k,"def");
+    opt("기본 문구","def",now==="def");
+    (k==="hi"?HI:BYE).slice().sort(function(a,b){return fit(b)-fit(a)}).forEach(function(x){opt(x,x,now===x)});
+    opt("넣지 않음","",now==="");
+  }else opt("없음 ( - )","",!v);
+  var row=document.createElement("span"),inp=document.createElement("input"),ok=document.createElement("button");
+  row.className="row";inp.placeholder="직접 쓰기";inp.setAttribute("aria-label",SLOTNAME[k]+" 직접 쓰기");inp.value=greetKey(k)?"":v;
+  ok.type="button";ok.textContent="넣기";
+  function commit(){var x=inp.value.trim();if(!x&&greetKey(k))return inp.focus();set(x);closeSlot()}
+  if(!greetKey(k))inp.addEventListener("input",function(){set(inp.value)});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();commit()}else if(e.key==="Escape")closeSlot()});
+  ok.addEventListener("click",commit);row.appendChild(inp);row.appendChild(ok);box.appendChild(row);
+  return box;
+}
 function build(){
   var miss=[];
   function need(v,name){if(v)return v;if(miss.indexOf(name)<0)miss.push(name);return ph(name)}
   var author=$("#author").value.trim(),title=$("#title").value.trim();
   var greet=author?"안녕하세요, "+author+" 작가님.":"안녕하세요, 작가님.";
   var s,b,lb=LB[cur]||"야화랩";
-  var top=function(def,gap){var v=pick("hi",def);return v?v+gap:""},end=function(def,gap){var v=pick("bye",def);return v?v+gap:""};
+  var top=function(def,gap){var v=pick("hi",def);return slot("hi",v==="def"?def:v,gap)},end=function(def,gap){var v=pick("bye",def);return slot("bye",v==="def"?def:v,gap)};
   if(cur==="receipt"){
     s="[야화랩] 투고 작품 접수 안내드립니다.";
     b=greet+"\n\n야화랩에 소중한 원고를 투고해 주셔서 감사합니다.\n\n보내주신 원고는 편집부에서 꼼꼼히 검토한 후, 영업일 기준 5일 이내에 결과를 회신드리겠습니다.\n합격 여부와 관계없이 모든 투고 건에 회신드리고 있으니 참고 부탁드립니다.\n\n짧지만 선명한 이야기부터 오래도록 기억에 남는 작품까지.\n작가님의 이야기를 독자에게 전할 수 있도록 좋은 작품을 기다리고 있습니다.\n\n조금만 기다려주시면 감사하겠습니다.\n편안한 하루 보내세요.\n\n감사합니다.\n\n야화랩 편집부 드림";
@@ -243,9 +281,9 @@ function build(){
   }else if(cur==="promo2"){
     var pm=need($("#sjmonth").value.replace(/\D/g,""),"출간월"),pp=need($("#pplat").value.trim(),"플랫폼"),pr=need($("#pround").value.replace(/\D/g,""),"출간 차수"),pg=need($("#manager").value.trim(),"담당자 이름");
     var pt=need(title,"작품명"),pa=need(author,"작가명"),ps=need($("#pstart").value,"프로모션 시작일");
-    var dash=function(id){return $(id).value.trim()||"-"},bar2="────────────────────────";
+    var dash=function(id){return $(id).value.trim()||"-"},edit=function(id){return slot(id,$("#"+id).value.trim())},bar2="────────────────────────";
     s="["+lb+"] "+pm+"월 "+pp+" "+pr+"차 독점 출간 도서 프로모션 안내드립니다.";
-    b=greet+"\n"+lb+" "+pg+"입니다.\n\n"+top("즐거운 하루 보내고 계실까요!","\n")+pm+"월 "+pp+" "+pr+"차 독점 출간 도서의 프로모션 사항이 확정되어 안내해 드립니다.\n\n"+bar2+"\n■ 작품 정보\n- 작품명: "+pt+"\n- 저자명: "+pa+"\n- 레이블명: "+lb+"\n\n■ 프로모션\n- 시작일: "+ps+"\n- 종료일: "+dash("#pend")+"\n- 프로모션명: "+dash("#pname")+"\n- 프로모션 내용: "+dash("#pcont")+"\n\n■ 노출 영역\n- 오늘리디의발견 (사전보장): "+dash("#pdisc")+"\n- 새로나온작품 (사전보장): "+dash("#pnew")+"\n- MD 추천영역 노출: "+dash("#pmd")+"\n\n■ 독점기간\n- "+dash("#pexcl")+"\n"+bar2+"\n\n추가로 궁금하신 사항이 있으시면 언제든 편하게 문의 부탁드립니다.\n\n"+end("날씨가 부쩍 쌀쌀해진 만큼 건강 유의하시고 따뜻하고 기분 좋은 하루 보내시길 바랍니다.","\n")+"감사합니다.\n\n"+pg+" 드림";
+    b=greet+"\n"+lb+" "+pg+"입니다.\n\n"+top("즐거운 하루 보내고 계실까요!","\n")+pm+"월 "+pp+" "+pr+"차 독점 출간 도서의 프로모션 사항이 확정되어 안내해 드립니다.\n\n"+bar2+"\n■ 작품 정보\n- 작품명: "+pt+"\n- 저자명: "+pa+"\n- 레이블명: "+lb+"\n\n■ 프로모션\n- 시작일: "+ps+"\n- 종료일: "+dash("#pend")+"\n- 프로모션명: "+edit("pname")+"\n- 프로모션 내용: "+edit("pcont")+"\n\n■ 노출 영역\n- 오늘리디의발견 (사전보장): "+edit("pdisc")+"\n- 새로나온작품 (사전보장): "+edit("pnew")+"\n- MD 추천영역 노출: "+edit("pmd")+"\n\n■ 독점기간\n- "+edit("pexcl")+"\n"+bar2+"\n\n추가로 궁금하신 사항이 있으시면 언제든 편하게 문의 부탁드립니다.\n\n"+end("날씨가 부쩍 쌀쌀해진 만큼 건강 유의하시고 따뜻하고 기분 좋은 하루 보내시길 바랍니다.","\n")+"감사합니다.\n\n"+pg+" 드림";
   }else{
     var t=need(title,"작품명"),d=need(fmtDate($("#deadline").value),"기한");
     var pn=need($("#manager").value.trim(),"담당자 이름");
@@ -258,17 +296,27 @@ function build(){
 
 function fill(el,text){
   el.textContent="";
-  text.split(/\u0001([^\u0002]+)\u0002/).forEach(function(part,i){
-    if(i%2===0){if(part)el.appendChild(document.createTextNode(part));return}
-    var c=document.createElement("button");
-    c.className="ph";c.type="button";c.textContent="{"+part+"}";
-    c.addEventListener("click",function(){var f=$("#"+ID[part]);if(f){f.focus();if(f.scrollIntoView)f.scrollIntoView({block:"center"})}});
+  text.split(/(\u0003[^\u0005]*\u0005|\u0001[^\u0002]+\u0002)/).forEach(function(part){
+    if(!part)return;
+    if(part.charAt(0)==="\u0003"){
+      var x=part.slice(1,-1).split("\u0004"),k=x[0],v=x[1],o=document.createElement("button");
+      o.type="button";o.className="slot"+(v?"":" off");o.title=SLOTNAME[k]+" 바꾸기";o.setAttribute("aria-expanded",OPEN===k);
+      o.textContent=v||(greetKey(k)?"+ "+SLOTNAME[k]+" 넣기":"-");
+      o.addEventListener("click",function(){OPEN=OPEN===k?"":k;render()});
+      el.appendChild(o);
+      if(x[2])el.appendChild(document.createTextNode(x[2]));
+      if(OPEN===k)el.appendChild(picker(k,v));
+      return;
+    }
+    if(part.charAt(0)!=="\u0001"){el.appendChild(document.createTextNode(part));return}
+    var name=part.slice(1,-1),c=document.createElement("button");
+    c.className="ph";c.type="button";c.textContent="{"+name+"}";
+    c.addEventListener("click",function(){var f=$("#"+ID[name]);if(f){f.focus();if(f.scrollIntoView)f.scrollIntoView({block:"center"})}});
     el.appendChild(c);
   });
 }
 
 function render(){
-  ["hi","bye"].forEach(function(k){$("#"+k).value=GR[k][cur]===undefined?"def":GR[k][cur]});
   var m=build();lastMiss=m.miss;
   fill($("#subj"),m.s);fill($("#body"),m.b);
   document.querySelectorAll("[data-dock]").forEach(function(d){
@@ -293,11 +341,19 @@ function copy(text,msg){
 
 var MG={"야화랩":"마루","트루비":"박규애"};
 function setMgr(){$("#manager").value=MG[LB[cur]||"야화랩"]}
-function resetInputs(){["author","title","comment","round","review","deadline","promo","release","email","manager","sjmonth","sjdue","sjchars","sjrange","sjprice","pstart","pend","pdisc","pnew","pmd"].forEach(function(id){$("#"+id).value=""});$("#pplat").value="리디";$("#pround").value="1";$("#pname").value="기본보장";$("#pcont").value="캘린더 노출+이 작품 어때요";$("#pexcl").value="30일 (1개월)";$("#valid").value="14";$("#rate").value="75";$("#plat").value="리디북스";LB=Object.assign({},LB_DEF);GR={hi:{},bye:{}};GI=[];$("#inq").checked=false;$("#psite").checked=true;drawItems();setMgr()}
+function resetInputs(){["author","title","comment","round","review","deadline","promo","release","email","manager","sjmonth","sjdue","sjchars","sjrange","sjprice","pstart","pend","pdisc","pnew","pmd"].forEach(function(id){$("#"+id).value=""});$("#pplat").value="리디";$("#pround").value="1";$("#pname").value="기본보장";$("#pcont").value="캘린더 노출+이 작품 어때요";$("#pexcl").value="30일 (1개월)";$("#valid").value="14";$("#rate").value="75";$("#plat").value="리디북스";LB=Object.assign({},LB_DEF);GR={hi:{},bye:{}};OPEN="";autoMonth="";GI=[];$("#inq").checked=false;$("#psite").checked=true;drawItems();setMgr()}
 TYPES.forEach(function(t){
   var b=document.createElement("button");b.className="sw";b.type="button";b.textContent=t[1];b.dataset.k=t[0];
   b.addEventListener("click",function(){if(cur!==t[0]){cur=t[0];resetInputs()}render()});$("#types").appendChild(b);
 });
+/* 금액: 숫자에 천 단위 쉼표(범위 표기 유지), 커서 위치 보존 */
+["sjrange","sjprice"].forEach(function(id){var el=$("#"+id);el.setAttribute("inputmode","numeric");el.addEventListener("input",function(){
+  var pos=el.selectionStart,left=el.value.slice(0,pos).replace(/,/g,"").length;
+  el.value=el.value.replace(/,/g,"").replace(/\d+/g,function(n){return n.replace(/\B(?=(\d{3})+(?!\d))/g,",")});
+  var i=0,c=0;while(i<el.value.length&&c<left){if(el.value[i]!==",")c++;i++}
+  el.setSelectionRange(i,i)})});
+var autoMonth="";
+$("#pstart").addEventListener("input",function(){var m=/^\d{4}-(\d{2})-/.exec(this.value),el=$("#sjmonth");if(m&&(!el.value||el.value===autoMonth))el.value=autoMonth=String(+m[1])});
 ["author","title","comment","round","review","deadline","promo","release","inq","rate","plat","email","valid","manager","sjmonth","sjdue","sjchars","sjrange","sjprice","pplat","pround","pstart","pend","pname","pcont","pdisc","pnew","pmd","pexcl"].forEach(function(id){$("#"+id).addEventListener("input",render)});
 ["inq","psite"].forEach(function(id){$("#"+id).addEventListener("change",render)});
 LABELS.forEach(function(nm){
@@ -308,8 +364,8 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b||b.disabled)return;
   var m=build(),a=b.dataset.act;
   if(a==="cs")copy(m.s,"제목을 복사했습니다.");
-  else if(a==="cb")copy(m.b,"본문을 복사했습니다.");
-  else if(a==="ca")copy(m.s+"\n\n"+m.b,"제목과 본문을 복사했습니다.");
+  else if(a==="cb")copy(strip(m.b),"본문을 복사했습니다.");
+  else if(a==="ca")copy(m.s+"\n\n"+strip(m.b),"제목과 본문을 복사했습니다.");
   else if(a==="clear"){resetInputs();render()}
 });
 PRE_LABEL.forEach(function(lb,i){
@@ -321,7 +377,7 @@ setMgr();
 render();
 </script>
 <script src="/libs/supabase-2.49.4.js"></script>
-<script src="/tools/mailer-db.js?v=2.43.0"></script>
+<script src="/tools/mailer-db.js?v=2.44.0"></script>
 <script>
 /* 관리자 사이트 안(iframe)에서 쓰일 때: 헤더 숨김·밝은 화면 고정, 작업 중임을 알려 자동 로그아웃이 작업 도중에 걸리지 않게 함 */
 (function(){if(window.parent===window)return;
